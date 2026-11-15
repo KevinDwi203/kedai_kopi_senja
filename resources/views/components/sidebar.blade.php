@@ -1,0 +1,76 @@
+<aside class="w-64 h-screen bg-[#F47B20] text-white fixed flex flex-col">
+
+    {{-- Logo dan Nama Kedai --}}
+    <div class="p-4 flex items-center gap-1">
+        <img src="{{ asset('assets/Senja.png') }}" alt="Logo Kedai Kopi Senja" class="w-20 h-auto shrink-0">
+        <h1 class="text-lg font-bold leading-tight whitespace-nowrap">Kedai Kopi Senja</h1>
+    </div>
+
+    <hr class="border-t border-white/50 mx-4">
+
+    {{-- Informasi Pengguna --}}
+    <div>
+        <p class="px-4 py-2">{{ Auth::user()->nama }}</p>
+    </div>
+
+    <hr class="border-t border-white/50 mx-4 my-2">
+
+    {{-- Navigasi --}}
+    <nav class="mt-4 flex-1">
+
+        {{-- Menu Manajer --}}
+        @if(Auth::user()->role == 'manajer')
+            <ul>
+                <li>
+                    <a href="{{ route('manajer.dashboard') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Dashboard</a>
+                </li>
+                <li>
+                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Menu</a>
+                </li>
+                <li>
+                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Bahan</a>
+                </li>
+                <li>
+                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Resep</a>
+                </li>
+                <li>
+                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Stok Masuk</a>
+                </li>
+                <li>
+                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Laporan</a>
+                </li>
+            </ul>
+
+        {{-- Menu Kasir --}}
+        @elseif(Auth::user()->role == 'kasir')
+            <ul>
+                <li>
+                    <a href="{{ route('kasir.dashboard') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Dashboard</a>
+                </li>
+                <li>
+                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Daftar Menu</a>
+                </li>
+                <li>
+                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Buat Pesanan</a>
+                </li>
+                <li>
+                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Daftar Pesanan</a>
+                </li>
+                <li>
+                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Reset Password</a>
+                </li>
+            </ul>
+        @endif
+
+    </nav>
+
+    {{-- Logout --}}
+    <form action="{{ route('logout') }}" method="POST" class="mt-auto">
+        @csrf
+        <hr class="border-t border-white/50 mx-4">
+        <button type="submit" class="w-full text-left px-4 py-3 hover:bg-orange-800 transition duration-300">
+            Logout
+        </button>
+    </form>
+
+</aside>

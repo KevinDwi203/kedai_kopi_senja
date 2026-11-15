@@ -17,14 +17,14 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::middleware(['auth', 'role:manajer'])->group(function () {
     //menampilkan dashboard manajer
     Route::get('/manajer/dashboard', function () {
-        return 'Dashboard Manajer';
+        return view('manajer.dashboard');
     })->name('manajer.dashboard');
 });
 // mengelompokkan route yang hanya bisa di akses oleh user dengan role "kasir"
 Route::middleware(['auth', 'role:kasir'])->group(function () {
     //menampilkan dashboard kasir
     Route::get('/kasir/dashboard', function () {
-        return 'Dashboard Kasir';
+        return view('kasir.dashboard');
     })->name('kasir.dashboard');
 });
 
