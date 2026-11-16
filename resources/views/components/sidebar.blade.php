@@ -1,6 +1,4 @@
 <aside class="w-64 h-screen bg-[#F47B20] text-white fixed flex flex-col">
-
-    {{-- Logo dan Nama Kedai --}}
     <div class="p-4 flex items-center gap-1">
         <img src="{{ asset('assets/Senja.png') }}" alt="Logo Kedai Kopi Senja" class="w-20 h-auto shrink-0">
         <h1 class="text-lg font-bold leading-tight whitespace-nowrap">Kedai Kopi Senja</h1>
@@ -8,16 +6,13 @@
 
     <hr class="border-t border-white/50 mx-4">
 
-    {{-- Informasi Pengguna --}}
     <div>
         <p class="px-4 py-2">{{ Auth::user()->nama }}</p>
     </div>
 
     <hr class="border-t border-white/50 mx-4 my-2">
 
-    {{-- Navigasi --}}
     <nav class="mt-4 flex-1">
-
         {{-- Menu Manajer --}}
         @if(Auth::user()->role == 'manajer')
             <ul>
@@ -25,10 +20,10 @@
                     <a href="{{ route('manajer.dashboard') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Dashboard</a>
                 </li>
                 <li>
-                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Menu</a>
+                    <a href="{{ route('manajer.bahan.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Bahan</a>
                 </li>
                 <li>
-                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Bahan</a>
+                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Menu</a>
                 </li>
                 <li>
                     <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Resep</a>
