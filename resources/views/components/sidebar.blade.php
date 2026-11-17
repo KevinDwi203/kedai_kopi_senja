@@ -1,6 +1,6 @@
 <aside class="w-64 h-screen bg-[#F47B20] text-white fixed flex flex-col">
     <div class="p-4 flex items-center gap-1">
-        <img src="{{ asset('assets/Senja.png') }}" alt="Logo Kedai Kopi Senja" class="w-20 h-auto shrink-0">
+        <img src="#" alt="Logo Kedai Kopi Senja" class="w-20 h-auto shrink-0">
         <h1 class="text-lg font-bold leading-tight whitespace-nowrap">Kedai Kopi Senja</h1>
     </div>
 
@@ -23,16 +23,16 @@
                     <a href="{{ route('manajer.bahan.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Bahan</a>
                 </li>
                 <li>
-                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Menu</a>
+                    <a href="{{ route('manajer.menu.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Menu</a>
                 </li>
                 <li>
-                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Resep</a>
+                    <a href="{{ route('manajer.resep.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Resep</a>
                 </li>
                 <li>
                     <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Stok Masuk</a>
                 </li>
                 <li>
-                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Laporan</a>
+                    <a href="{{ route('manajer.laporan.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Laporan</a>
                 </li>
             </ul>
 

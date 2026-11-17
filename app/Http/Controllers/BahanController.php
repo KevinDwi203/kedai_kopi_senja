@@ -13,6 +13,7 @@ class BahanController extends Controller
         $bahan = Bahan::all();
         return view('manajer.bahan.index', compact('bahan'));
     }
+
     public function store(Request $request)
     {
         $request->validate([
@@ -20,15 +21,16 @@ class BahanController extends Controller
             'satuan_dasar' => 'required|in:g,ml,pcs',
             'stok' => 'required|numeric|min:0',
         ]);
+
         $nama = trim(preg_replace('/\s+/', ' ', $request->input('nama')));
         $nama_normal = Str::lower($nama);
 
-        $bahan_lama = Bahan::where('nama_normal', $nama_normal)->first();
+        $bahan_lama = Bahan::where('nama_normal', $nama_normal)->exists();
+
         if ($bahan_lama) {
-            $bahan_lama->update([
-                'stok' => $bahan_lama->stok + $request->input('stok'),
-            ]);
-            return redirect()->route('manajer.bahan.index')->with('success', 'Stok bahan berhasil diperbarui.');
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['nama' => 'Nama bahan sudah ada di daftar. Silakan gunakan nama lain.']);
         }
 
         Bahan::create([
@@ -37,6 +39,7 @@ class BahanController extends Controller
             'satuan_dasar' => $request->input('satuan_dasar'),
             'stok' => $request->input('stok'),
         ]);
+
         return redirect()->route('manajer.bahan.index')->with('success', 'Bahan berhasil ditambahkan.');
     }
 
@@ -44,7 +47,7 @@ class BahanController extends Controller
     {
         $bahan = Bahan::findOrFail($id);
 
-        $validated = $request->validate([
+        $request->validate([
             'nama' => 'required|string|max:255',
             'satuan_dasar' => 'required|in:g,ml,pcs',
             'stok' => 'required|numeric|min:0',

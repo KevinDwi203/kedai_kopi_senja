@@ -13,7 +13,7 @@
     <div class="w-2/5 bg-[#F47B20] flex flex-col justify-center items-center p-8 text-white">
         <div class="flex flex-col items-center text-center space-y-1">
             <h1 class="text-3xl font-bold">Kedai Kopi Senja</h1>
-            <img src="{{ asset('assets/Senja.png') }}" alt="Logo Kedai Kopi Senja" class="w-72 h-auto my-2 drop-shadow-md">
+            <img src="#" alt="Logo Kedai Kopi Senja" class="w-72 h-auto my-2 drop-shadow-md">
             <div class="max-w-xs text-xs text-orange-100 leading-relaxed mt-2">Sistem Manajemen Operasional & Transaksi Kasir </div>
         </div>
     </div>

@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Manajer')
+@section('title', 'Dashboard')
 
 @section('content')
 
 <div class="space-y-6">
 
     <div>
-        <h1 class="text-2xl font-bold text-gray-800">Dashboard Manajer</h1>
+        <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
         <p class="text-sm text-gray-500 mt-1">
             Ringkasan pengelolaan Kedai Kopi Senja
         </p>

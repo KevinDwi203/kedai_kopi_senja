@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use App\Models\Menu;
+
+class MenuController extends Controller
+{
+    public function index()
+    {
+        $menu = Menu::all();
+        return view('manajer.menu.index', compact('menu'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nama' => 'required|string|max:255',
+            'kategori' => 'required|in:kopi,non-kopi,makanan',
+            'harga_jual' => 'required|numeric|min:0',
+        ]);
+
+        $nama = trim(preg_replace('/\s+/', ' ', $request->input('nama')));
+
+
+        $menu_lama = Menu::whereRaw('LOWER(nama) = ?', [$nama])->exists();
+
+        if ($menu_lama) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['nama' => 'Nama menu sudah ada di daftar. Silakan gunakan nama lain.']);
+        }
+
+        Menu::create([
+            'nama' => $nama,
+            'kategori' => $request->input('kategori'),
+            'harga_jual' => $request->input('harga_jual'),
+            'status' => 'tersedia',
+        ]);
+
+        return redirect()->route('manajer.menu.index')->with('success', 'Menu berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $menu = Menu::findOrFail($id);
+
+        $request->validate([
+            'nama' => 'required|string|max:255',
+            'kategori' => 'required|in:kopi,non-kopi,makanan',
+            'harga_jual' => 'required|numeric|min:0',
+        ]);
+
+        $nama = trim(preg_replace('/\s+/', ' ', $request->input('nama')));
+        $nama_normal = Str::lower($nama);
+
+        $duplikat = Menu::whereRaw('LOWER(nama) = ?', [$nama_normal])
+                        ->where('id', '!=', $id)
+                        ->exists();
+
+        if ($duplikat) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['nama' => 'Nama menu sudah ada. Silakan gunakan nama lain.'])
+                ->with('edit_id', $id); 
+        }
+
+        $menu->update([
+            'nama' => $nama,
+            'kategori' => $request->input('kategori'),
+            'harga_jual' => $request->input('harga_jual'),
+        ]);
+
+        return redirect()->route('manajer.menu.index')->with('success', 'Menu berhasil diperbarui.');
+    }
+
+    public function status($id)
+    {
+        $menu = Menu::findOrFail($id);
+        $status = ($menu->status === 'tersedia') ? 'tidak tersedia' : 'tersedia';
+        $menu->update(['status' => $status]);
+        return redirect()->route('manajer.menu.index')->with('success', 'Status menu berhasil diperbarui.');
+    }
+}
