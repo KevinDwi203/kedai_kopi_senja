@@ -20,6 +20,9 @@
                     <a href="{{ route('manajer.dashboard') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Dashboard</a>
                 </li>
                 <li>
+                    <a href="{{ route('manajer.impor.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Impor Data CSV</a>
+                </li>
+                <li>
                     <a href="{{ route('manajer.bahan.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Bahan</a>
                 </li>
                 <li>

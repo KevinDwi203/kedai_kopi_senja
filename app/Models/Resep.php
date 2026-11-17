@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Resep extends Model
 {
@@ -16,7 +17,7 @@ class Resep extends Model
 
     protected $guarded = [];
 
-    public function menu(): BelongTo
+    public function menu(): BelongsTo
     {
         return $this->belongsTo(Menu::class, 'menu_id');
     }

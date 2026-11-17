@@ -6,6 +6,7 @@ use App\Http\Controllers\BahanController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ResepController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\ImporController;
 
 Route::redirect('/', '/login');
 
@@ -38,11 +39,11 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
     Route::put('/manajer/resep/{menuId}', [ResepController::class, 'update'])->name('manajer.resep.update');
 
     // laporan
-    Route::get('/manajer/laporan', function(){
-        return view('manajer.laporan.index');
-    })->name('manajer.laporan.index');
-
     Route::get('/manajer/laporan', [LaporanController::class, 'index'])->name('manajer.laporan.index');
+
+    //impor CSV
+    Route::get('/manajer/impor', [ImporController::class, 'index'])->name('manajer.impor.index');
+    Route::post('/manajer/impor', [ImporController::class, 'proses'])->name('manajer.impor.proses');
 });
 
 // mengelompokkan route kasir

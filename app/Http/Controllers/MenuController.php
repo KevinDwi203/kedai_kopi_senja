@@ -10,7 +10,17 @@ class MenuController extends Controller
 {
     public function index()
     {
-        $menu = Menu::all();
+        $menu = Menu::with('resep.bahan')->get();
+
+        foreach ($menu as $m){
+            $hpp = 0;
+            foreach($m->resep as $r){
+                if($r->bahan){
+                    $hpp += $r->takaran * $r->bahan->harga_per_satuan;
+                }
+            }
+            $m->hpp_calculated = $hpp;
+        }
         return view('manajer.menu.index', compact('menu'));
     }
 

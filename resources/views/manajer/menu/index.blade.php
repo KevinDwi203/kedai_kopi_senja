@@ -37,7 +37,7 @@
                             <td class="py-3 px-4 font-medium text-gray-800">{{ $item->nama }}</td>
                             <td class="py-3 px-4">{{ $item->kategori }}</td>
                             <td class="py-3 px-4">Rp {{ number_format($item->harga_jual, 0, ',', '.') }}</td>
-                            <td class="py-3 px-4">Rp {{ number_format($item->hpp ?? 0, 0, ',', '.') }}</td>
+                            <td class="py-3 px-4">Rp {{ number_format($item->hpp_calculated ?? 0, 0, ',', '.') }}</td>
                             <td class="py-3 px-4">
                                 @if($item->status === 'tersedia')
                                     <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-700">Tersedia</span>
