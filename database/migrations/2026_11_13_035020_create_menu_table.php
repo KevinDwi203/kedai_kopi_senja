@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('nama', 100);
             $table->string('kategori', 50);
             $table->decimal('harga_jual', 12, 2);
-            $table->boolean('aktif')->default(true);
+            $table->enum('status', ['tersedia', 'tidak tersedia'])->default('tersedia');
         });
     }
 

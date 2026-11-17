@@ -16,21 +16,12 @@
     {{-- Kartu Statistik --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-        {{-- Menu Aktif --}}
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm text-gray-500">Menu Aktif</p>
                     <h2 class="text-3xl font-bold text-gray-800 mt-2">0</h2>
                     <p class="text-xs text-green-600 mt-2">Menu tersedia</p>
-                </div>
-
-                <div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
-                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M5 13l4 4L19 7"/>
-                    </svg>
                 </div>
             </div>
         </div>
@@ -43,14 +34,6 @@
                     <h2 class="text-3xl font-bold text-gray-800 mt-2">0</h2>
                     <p class="text-xs text-red-500 mt-2">Menu dinonaktifkan</p>
                 </div>
-
-                <div class="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center">
-                    <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </div>
             </div>
         </div>
 
@@ -61,14 +44,6 @@
                     <p class="text-sm text-gray-500">Stok Bahan</p>
                     <h2 class="text-3xl font-bold text-gray-800 mt-2">0</h2>
                     <p class="text-xs text-orange-500 mt-2">Total bahan terdaftar</p>
-                </div>
-
-                <div class="w-12 h-12 rounded-xl bg-orange-100 flex items-center justify-center">
-                    <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                    </svg>
                 </div>
             </div>
         </div>

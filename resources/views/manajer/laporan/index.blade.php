@@ -1,82 +1,125 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Penjualan & Stok')
+@section('title', 'Laporan Manajer')
 
 @section('content')
-
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-800 whitespace-nowrap">Laporan</h1>
-            <p class="text-sm text-gray-500 mt-1 whitespace-nowrap">
-                Ringkasan penjualan, HPP, dan penggunaan stok bahan
-            </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <input type="date" class="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700">
-            <span class="text-gray-400">s/d</span>
-            <input type="date" class="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700">
-            <button type="button" class="bg-[#F47B20] text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition duration-300 text-sm font-medium">
-                Filter
-            </button>
-            <button type="button" class="bg-gray-800 text-white py-2 px-4 rounded-lg hover:bg-gray-900 transition duration-300 text-sm font-medium">
-                Cetak / Export
-            </button>
-        </div>
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">Laporan & Analisis Kafe</h1>
+        <p class="text-sm text-gray-500 mt-1">Rekap penjualan, pemantauan stok menipis, dan analisis margin keuntungan menu.</p>
     </div>
 
-    {{-- Ringkasan Kartu Metrik --}}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
-            <p class="text-sm text-gray-500">Total Pendapatan</p>
-            <p class="text-2xl font-bold text-gray-800 mt-1">Rp 1.450.000</p>
-        </div>
-        <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
-            <p class="text-sm text-gray-500">Total Transaksi</p>
-            <p class="text-2xl font-bold text-gray-800 mt-1">58 Pesanan</p>
-        </div>
-        <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
-            <p class="text-sm text-gray-500">Estimasi Laba Kotor</p>
-            <p class="text-2xl font-bold text-green-600 mt-1">Rp 920.000</p>
-        </div>
+    <!-- Filter Tanggal Penjualan -->
+    <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+        <form method="GET" action="{{ route('manajer.laporan.index') }}" class="flex flex-wrap items-end gap-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Dari Tanggal</label>
+                <input type="date" name="dari_tanggal" value="{{ $dariTanggal }}" class="rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Sampai Tanggal</label>
+                <input type="date" name="sampai_tanggal" value="{{ $sampaiTanggal }}" class="rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
+            </div>
+            <button type="submit" class="bg-[#F47B20] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-600 transition">
+                Filter Laporan
+            </button>
+        </form>
     </div>
 
-    {{-- Tabel Riwayat Laporan Transaksi --}}
-    <div class="flex flex-col gap-4">
+    <!-- 1. Laporan Penjualan per Menu -->
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-gray-100">
+            <h2 class="font-semibold text-gray-800">Laporan Penjualan per Menu</h2>
+            <p class="text-xs text-gray-500">Periode: {{ $dariTanggal }} sampai {{ $sampaiTanggal }}</p>
+        </div>
         <div class="overflow-x-auto">
-            <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
-                <thead>
-                    <tr class="bg-gray-100 text-gray-700">
-                        <th class="py-3 px-4 text-left">Tanggal</th>
-                        <th class="py-3 px-4 text-left">Kode Transaksi</th>
-                        <th class="py-3 px-4 text-left">Kasir</th>
-                        <th class="py-3 px-4 text-left">Item Terjual</th>
-                        <th class="py-3 px-4 text-left">Total HPP</th>
-                        <th class="py-3 px-4 text-left">Total Bayar</th>
-                        <th class="py-3 px-4 text-left">Laba</th>
+            <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 text-gray-600">
+                    <tr>
+                        <th class="px-6 py-3 font-medium">Nama Menu</th>
+                        <th class="px-6 py-3 font-medium">Total Terjual (Porsi)</th>
+                        <th class="px-6 py-3 font-medium">Total Pendapatan</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr class="border-t border-gray-200 hover:bg-gray-50">
-                        <td class="py-3 px-4 text-sm text-gray-600">16 Nov 2026, 14:20</td>
-                        <td class="py-3 px-4 font-medium text-gray-800">TRX-20261116-001</td>
-                        <td class="py-3 px-4">Rina</td>
-                        <td class="py-3 px-4">2x Caffe Latte</td>
-                        <td class="py-3 px-4">Rp 17.000</td>
-                        <td class="py-3 px-4 font-medium">Rp 50.000</td>
-                        <td class="py-3 px-4 text-green-600 font-medium">Rp 33.000</td>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($laporanPenjualan as $lap)
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-3 font-medium text-gray-800">{{ $lap->nama_menu }}</td>
+                        <td class="px-6 py-3">{{ $lap->total_terjual }} porsi</td>
+                        <td class="px-6 py-3 font-semibold text-green-600">Rp {{ number_format($lap->total_pendapatan, 0, ',', '.') }}</td>
                     </tr>
-                    <tr class="border-t border-gray-200 hover:bg-gray-50">
-                        <td class="py-3 px-4 text-sm text-gray-600">16 Nov 2026, 15:05</td>
-                        <td class="py-3 px-4 font-medium text-gray-800">TRX-20261116-002</td>
-                        <td class="py-3 px-4">Rina</td>
-                        <td class="py-3 px-4">1x Matcha Latte</td>
-                        <td class="py-3 px-4">Rp 11.000</td>
-                        <td class="py-3 px-4 font-medium">Rp 28.000</td>
-                        <td class="py-3 px-4 text-green-600 font-medium">Rp 17.000</td>
+                    @empty
+                    <tr>
+                        <td colspan="3" class="px-6 py-6 text-center text-gray-400">Tidak ada data penjualan pada periode ini.</td>
                     </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
     </div>
 
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 2. Daftar Bahan Menipis -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-gray-100 bg-red-50/50">
+                <h2 class="font-semibold text-red-800">Peringatan Bahan Menipis</h2>
+                <p class="text-xs text-red-500">Bahan dengan stok di bawah atau sama dengan batas minimum</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50 text-gray-600">
+                        <tr>
+                            <th class="px-4 py-3 font-medium">Nama Bahan</th>
+                            <th class="px-4 py-3 font-medium">Sisa Stok</th>
+                            <th class="px-4 py-3 font-medium">Batas Min</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @forelse($bahanMenipis as $bm)
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3 font-medium text-gray-800">{{ $bm->nama }}</td>
+                            <td class="px-4 py-3 font-bold text-red-600">{{ $bm->stok }} {{ $bm->satuan_dasar }}</td>
+                            <td class="px-4 py-3 text-gray-500">{{ $bm->batas_minimum }} {{ $bm->satuan_dasar }}</td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="3" class="px-4 py-6 text-center text-gray-400">Semua stok bahan dalam kondisi aman.</td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. HPP dan Margin per Menu -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-gray-100">
+                <h2 class="font-semibold text-gray-800">Analisis HPP dan Margin Menu</h2>
+                <p class="text-xs text-gray-500">Perhitungan harga pokok dan selisih keuntungan</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50 text-gray-600">
+                        <tr>
+                            <th class="px-4 py-3 font-medium">Menu</th>
+                            <th class="px-4 py-3 font-medium">Harga Jual</th>
+                            <th class="px-4 py-3 font-medium">HPP</th>
+                            <th class="px-4 py-3 font-medium">Margin</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @foreach($menuMargins as $mm)
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3 font-medium text-gray-800">{{ $mm['nama_menu'] }}</td>
+                            <td class="px-4 py-3">Rp {{ number_format($mm['harga_jual'], 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 text-gray-500">Rp {{ number_format($mm['hpp'], 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 font-semibold text-blue-600">Rp {{ number_format($mm['margin'], 0, ',', '.') }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection

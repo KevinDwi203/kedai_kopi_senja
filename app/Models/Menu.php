@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Menu extends Model
 {
@@ -17,6 +18,6 @@ class Menu extends Model
 
     public function itemPesanan(): HasMany
     {
-        return $this->hasMany(ItemPesananan::class, 'menu_id');
+        return $this->hasMany(ItemPesanan::class, 'menu_id');
     }
 }

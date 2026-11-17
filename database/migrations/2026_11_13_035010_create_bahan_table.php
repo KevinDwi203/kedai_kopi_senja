@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('nama', 100);
             $table->string('nama_normal', 100)->unique();
-            $table->enum('satuan_dasar', ['g', 'ml', '  pcs']);
+            $table->enum('satuan_dasar', ['g', 'ml', 'pcs']);
             $table->decimal('stok', 12, 3)->default(0);
             $table->decimal('batas_minimum', 12, 3)->default(0);
             $table->decimal('harga_per_satuan', 12, 2);
