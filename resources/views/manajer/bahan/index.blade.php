@@ -38,6 +38,7 @@
                         <th class="py-3 px-4 text-left">Stok</th>
                         <th class="py-3 px-4 text-left">Batas Minimum</th>
                         <th class="py-3 px-4 text-left">Harga per Satuan</th>
+                        <th class="py-3 px-4 text-left">Tanggal Harga</th>
                         <th class="py-3 px-4 text-left">Status</th>
                         <th class="py-3 px-4 text-left">Aksi</th>
                     </tr>
@@ -51,6 +52,9 @@
                             <td class="py-3 px-4">{{ $item->batas_minimum }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 {{ $item->harga_per_satuan ? 'Rp ' . number_format($item->harga_per_satuan, 0, ',', '.') : '-' }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {{ $item->tanggal_harga ? \Carbon\Carbon::parse($item->tanggal_harga)->format('d/m/Y') : '-' }}
                             </td>
 
                             {{-- logika --}}
@@ -75,7 +79,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                            <td colspan="8" class="px-6 py-8 text-center text-gray-500">
                                 Belum ada data bahan.
                             </td>
                         </tr>
