@@ -8,6 +8,7 @@ use App\Http\Controllers\ResepController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\ImporController;
 use App\Http\Controllers\StokController;
+use App\Http\Controllers\PesananController;
 
 Route::redirect('/', '/login');
 
@@ -58,6 +59,11 @@ Route::middleware(['auth', 'role:kasir'])->group(function () {
     Route::get('/kasir/dashboard', function () {
         return view('kasir.dashboard');
     })->name('kasir.dashboard');
+
+    //pesanan
+    Route::get('/kasir/pesanan/buat', [PesananController::class, 'create'])->name('kasir.pesanan.create');
+    Route::post('/kasir/pesanan', [PesananController::class, 'store'])->name('kasir.pesanan.store');
+    Route::get('/kasir/pesanan/{id}/struk', [PesananController::class, 'struk'])->name('kasir.pesanan.struk');
 });
 
 

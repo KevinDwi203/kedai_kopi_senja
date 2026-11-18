@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pesanan extends Model
 {
@@ -12,10 +14,11 @@ class Pesanan extends Model
 
     public function user(): BelongsTo
     {
-        return $this->hasMany(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id');
     }
+
     public function itemPesanan(): HasMany
     {
-        return $this->hasMany(ItemPesanan()::class, 'pesanan_id');
+        return $this->hasMany(ItemPesanan::class, 'pesanan_id');
     }
 }

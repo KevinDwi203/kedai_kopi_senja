@@ -48,18 +48,20 @@
                 <li>
                     <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Daftar Menu</a>
                 </li>
+
                 <li>
-                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Buat Pesanan</a>
+                    <a href="{{ route('kasir.pesanan.create') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Buat Pesanan</a>
                 </li>
+
                 <li>
                     <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Daftar Pesanan</a>
                 </li>
+
                 <li>
                     <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Reset Password</a>
                 </li>
             </ul>
         @endif
-
     </nav>
 
     {{-- Logout --}}

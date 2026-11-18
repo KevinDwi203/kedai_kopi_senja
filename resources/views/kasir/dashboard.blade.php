@@ -14,12 +14,6 @@
                 Selamat datang, {{ Auth::user()->nama }}. Kelola pesanan pelanggan di sini.
             </p>
         </div>
-
-        <a href="#"
-            class="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#F47B20] text-white rounded-lg font-semibold hover:bg-orange-600 transition">
-            <span class="text-xl">+</span>
-            Buat Pesanan
-        </a>
     </div>
 
     {{-- Ringkasan Informasi --}}

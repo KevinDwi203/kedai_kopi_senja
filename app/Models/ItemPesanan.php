@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ItemPesanan extends Model
 {
@@ -14,6 +15,7 @@ class ItemPesanan extends Model
     {
         return $this->belongsTo(Pesanan::class, 'pesanan_id');
     }
+
     public function menu(): BelongsTo
     {
         return $this->belongsTo(Menu::class, 'menu_id');
