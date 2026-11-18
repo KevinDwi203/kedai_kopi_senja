@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
 use App\Models\Bahan;
 
 class BahanController extends Controller
@@ -75,4 +77,39 @@ class BahanController extends Controller
 
         return redirect()->route('manajer.bahan.index')->with('success', 'Bahan berhasil diperbarui.');
     }
+
+        public function sinkronisasiSupplier()
+        {
+            $url = env('SUPPLIER_URL');
+            $apiKey = env('SUPPLIER_API_KEY');
+
+            try {
+                $response = Http::withHeaders([
+                    'X-API-Key' => $apiKey
+                ])->timeout(5)->get($url);
+
+                if ($response->successful()) {
+                    $result = $response->json();
+                    $dataBahan = $result['data'] ?? [];
+                    $tanggalPembaruan = $result['diperbarui'] ?? date('Y-m-d');
+
+                    foreach ($dataBahan as $item) {
+                        $namaBahanSupplier = strtolower(trim($item['nama']));
+                        
+                        DB::table('bahan')
+                            ->where('nama_normal', $namaBahanSupplier)
+                            ->update([
+                                'harga_per_satuan' => $item['harga_per_satuan'],
+                                'tanggal_harga' => $tanggalPembaruan
+                            ]);
+                    }
+
+                    return back()->with('success', 'Harga bahan berhasil disinkronkan dari supplier!');
+                } else {
+                    return back()->with('warning', 'Layanan supplier menolak akses (API Key salah) atau error. Sistem menggunakan harga terakhir yang tersimpan.');
+                }
+            } catch (\Exception $e) {
+                return back()->with('warning', 'Gagal terhubung ke layanan supplier. Sistem tetap menggunakan harga terakhir yang tersimpan.');
+            }
+        }
 }

@@ -26,6 +26,8 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
     Route::get('/manajer/bahan', [BahanController::class, 'index'])->name('manajer.bahan.index');
     Route::post('/manajer/bahan', [BahanController::class, 'store'])->name('manajer.bahan.store');
     Route::put('/manajer/bahan/{id}', [BahanController::class, 'update'])->name('manajer.bahan.update');
+    Route::post('/manajer/bahan/sinkronisasi', [BahanController::class, 'sinkronisasiSupplier'])->name('manajer.bahan.sinkronisasi')
+    ->middleware(['auth', 'role:manajer']);
 
     // menu
     Route::get('/manajer/menu', [MenuController::class, 'index'])->name('manajer.menu.index');
