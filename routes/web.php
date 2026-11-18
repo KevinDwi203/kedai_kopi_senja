@@ -9,6 +9,7 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\ImporController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\PesananController;
+use App\Http\Controllers\PengaturanController;
 
 Route::redirect('/', '/login');
 
@@ -69,6 +70,12 @@ Route::middleware(['auth', 'role:kasir'])->group(function () {
 
     //menu
     Route::get('/kasir/menu', [MenuController::class, 'kasirIndex'])->name('kasir.menu.index');
+});
+
+// pengaturan akun
+Route::middleware('auth')->group(function () {
+    Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
+    Route::put('/pengaturan/password', [PengaturanController::class, 'updatePassword'])->name('pengaturan.password');
 });
 
 

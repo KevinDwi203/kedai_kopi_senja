@@ -37,6 +37,9 @@
                 <li>
                     <a href="{{ route('manajer.laporan.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Laporan</a>
                 </li>
+                <li>
+                    <a href="{{ route('pengaturan.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Pengaturan Akun</a>
+                </li>
             </ul>
 
         {{-- Menu Kasir --}}
@@ -58,7 +61,7 @@
                 </li>
 
                 <li>
-                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Reset Password</a>
+                    <a href="{{ route('pengaturan.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Pengaturan Akun</a>
                 </li>
             </ul>
         @endif
