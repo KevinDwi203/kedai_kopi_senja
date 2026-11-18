@@ -1,13 +1,7 @@
 <aside class="w-64 h-screen bg-[#F47B20] text-white fixed flex flex-col">
     <div class="p-4 flex items-center gap-1">
-        <img src="#" alt="Logo Kedai Kopi Senja" class="w-20 h-auto shrink-0">
+        <img src="{{ asset('assets/Senja.png') }}" alt="Logo Kedai Kopi Senja" class="w-20 h-auto shrink-0">
         <h1 class="text-lg font-bold leading-tight whitespace-nowrap">Kedai Kopi Senja</h1>
-    </div>
-
-    <hr class="border-t border-white/50 mx-4">
-
-    <div>
-        <p class="px-4 py-2">{{ Auth::user()->nama }}</p>
     </div>
 
     <hr class="border-t border-white/50 mx-4 my-2">
