@@ -12,152 +12,246 @@ class ImporController extends Controller
         return view('manajer.impor.index');
     }
 
+    private function normalisasi($nama)
+    {
+        return strtolower(trim(preg_replace('/\s+/', ' ', $nama)));
+    }
+
+    private function bacaCsv($file)
+    {
+        $handle = fopen($file->getRealPath(), 'r');
+        $header = fgetcsv($handle, 1000, ',');
+
+        if (!$header) {
+            fclose($handle);
+            throw new \Exception('File CSV kosong.');
+        }
+
+        $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]);
+        $header = array_map('trim', $header);
+
+        $data = [];
+
+        while (($row = fgetcsv($handle, 1000, ',')) !== false) {
+            if (count($row) !== count($header)) {
+                throw new \Exception('Ada baris CSV dengan jumlah kolom tidak sesuai.');
+            }
+
+            $data[] = array_combine($header, $row);
+        }
+
+        fclose($handle);
+
+        return $data;
+    }
+
+    private function cariBahan($nama, $daftarBahan)
+    {
+        $normal = $this->normalisasi($nama);
+
+        if (isset($daftarBahan[$normal])) {
+            return $daftarBahan[$normal];
+        }
+
+        $hasil = [];
+
+        foreach ($daftarBahan as $key => $bahan) {
+            if (levenshtein($normal, $key) <= 1) {
+                $hasil[] = $bahan;
+            }
+        }
+
+        return count($hasil) === 1 ? $hasil[0] : null;
+    }
+
     public function proses(Request $request)
     {
-        //proses parsing, normalisasi, dan validasi data csv
         $request->validate([
             'bahan_csv' => 'required|file|mimes:csv,txt',
             'menu_csv' => 'required|file|mimes:csv,txt',
             'resep_csv' => 'required|file|mimes:csv,txt',
         ]);
 
-        DB::transaction(function() use($request){
-            DB::table('pembelian_bahan')->delete();
-            DB::table('resep')->delete();
-            DB::table('menu')->delete();
-            DB::table('bahan')->delete();
-        });
+        try {
+            $dataBahan = $this->bacaCsv($request->file('bahan_csv'));
+            $dataMenu = $this->bacaCsv($request->file('menu_csv'));
+            $dataResep = $this->bacaCsv($request->file('resep_csv'));
 
-        //proses impor bahan
-        $bahan_file = fopen($request->file('bahan_csv')->getRealPath(), 'r');
-        $header = true;
+            DB::transaction(function () use ($dataBahan, $dataMenu, $dataResep) {
 
-        while(($row = fgetcsv($bahan_file,1000,',')) !== false){
-            if($header) {
-                $header = false; 
-                continue;
-            }
+                $daftarBahan = [];
 
-            [$kode, $nama, $stok, $satuan, $harga] = $row;
+                foreach ($dataBahan as $row) {
+                    $nama = trim($row['nama_bahan']);
+                    $normal = $this->normalisasi($nama);
+                    $satuan = strtolower(trim($row['satuan']));
 
-            $satuan_lower = strtolower(trim($satuan));
-            $satuan_dasar = 'g';
+                    if (in_array($satuan, ['kg', 'kilogram'])) {
+                        $satuanDasar = 'g';
+                        $stokAwal = (float) $row['stok_awal'] * 1000;
+                        $harga = (float) $row['harga_per_satuan'] / 1000;
+                    } elseif (in_array($satuan, ['liter', 'l'])) {
+                        $satuanDasar = 'ml';
+                        $stokAwal = (float) $row['stok_awal'] * 1000;
+                        $harga = (float) $row['harga_per_satuan'] / 1000;
+                    } elseif (in_array($satuan, ['g', 'gram'])) {
+                        $satuanDasar = 'g';
+                        $stokAwal = (float) $row['stok_awal'];
+                        $harga = (float) $row['harga_per_satuan'];
+                    } elseif (in_array($satuan, ['ml', 'mililiter'])) {
+                        $satuanDasar = 'ml';
+                        $stokAwal = (float) $row['stok_awal'];
+                        $harga = (float) $row['harga_per_satuan'];
+                    } elseif ($satuan === 'pcs') {
+                        $satuanDasar = 'pcs';
+                        $stokAwal = (float) $row['stok_awal'];
+                        $harga = (float) $row['harga_per_satuan'];
+                    } else {
+                        throw new \Exception("Satuan {$satuan} pada bahan {$nama} tidak dikenali.");
+                    }
 
-            //konversi satuan dasar
-            if(in_array($satuan_lower, ['kg', 'kilogram'])) {
-                $satuan_dasar = 'g';
-                $harga = $harga / 1000;
-                $stok = $stok * 1000;
-            }elseif(in_array($satuan_lower, ['liter', 'l'])) {
-                $satuan_dasar = 'ml';
-                $harga = $harga / 1000;
-                $stok = $stok * 1000;
-            }elseif($satuan_lower == 'ml') {
-                $satuan_dasar = 'ml';
-            }else {
-                $satuan_dasar = 'pcs';
-            }
+                    $bahanLama = DB::table('bahan')
+                        ->where('nama_normal', $normal)
+                        ->lockForUpdate()
+                        ->first();
 
-            $nama_normal = strtolower(trim(preg_replace('/\s+/', ' ', $nama)));
+                    if ($bahanLama) {
+                        DB::table('bahan')
+                            ->where('id', $bahanLama->id)
+                            ->update([
+                                'nama' => $nama,
+                                'nama_normal' => $normal,
+                                'satuan_dasar' => $satuanDasar,
+                                'harga_per_satuan' => $harga,
+                                'tanggal_harga' => now()->toDateString(),
+                            ]);
 
-            DB::table('bahan')->insert([
-                'nama' => trim($nama),
-                'nama_normal' => $nama_normal,
-                'satuan_dasar' => $satuan_dasar,
-                'stok' => $stok,
-                'batas_minimum' => 0,
-                'harga_per_satuan' => $harga,
-                'tanggal_harga' => date('Y-m-d'),
-            ]);
-        }
-        fclose($bahan_file);
+                        $bahanLama = DB::table('bahan')
+                            ->where('id', $bahanLama->id)
+                            ->first();
+                    } else {
+                        $id = DB::table('bahan')->insertGetId([
+                            'nama' => $nama,
+                            'nama_normal' => $normal,
+                            'satuan_dasar' => $satuanDasar,
+                            'stok' => $stokAwal,
+                            'batas_minimum' => 0,
+                            'harga_per_satuan' => $harga,
+                            'tanggal_harga' => now()->toDateString(),
+                        ]);
 
-        //proses impor menu
-        $menu_file = fopen($request->file('menu_csv')->getRealPath(), 'r');
-        $header = true;
-        $map_kode_menu = [];
+                        $bahanLama = DB::table('bahan')->where('id', $id)->first();
+                    }
 
-        while(($row = fgetcsv($menu_file,1000,',')) !== false){
-            if($header) {
-                $header = false; 
-                continue;
-            }
-        
-            [$kode_menu, $nama_menu, $kategori, $harga_jual] = $row;
+                    $daftarBahan[$normal] = $bahanLama;
+                }
 
-            $trim_nama_menu = trim($nama_menu);
-            $map_kode_menu[trim($kode_menu)] = $trim_nama_menu;
+                $daftarMenu = [];
+                $mapKodeMenu = [];
 
-            DB::table('menu')->insert([
-                'nama' => trim($nama_menu),
-                'kategori' => $kategori,
-                'harga_jual' => $harga_jual,
-                'status' => 'tersedia',
-            ]);
-        }
-        fclose($menu_file);
+                foreach ($dataMenu as $row) {
+                    $kode = trim($row['kode']);
+                    $nama = trim($row['nama_menu']);
+                    $normal = $this->normalisasi($nama);
 
-        //proses impor resep
-        $resep_file = fopen($request->file('resep_csv')->getRealPath(), 'r');
-        $header = true;
+                    $menuLama = DB::table('menu')
+                        ->whereRaw('LOWER(TRIM(nama)) = ?', [$normal])
+                        ->first();
 
-        $daftar_bahan = DB::table('bahan')->get()->keyBy('nama_normal');
-        $daftar_menu = DB::table('menu')->get()->keyBy('nama');
+                    if ($menuLama) {
+                        DB::table('menu')
+                            ->where('id', $menuLama->id)
+                            ->update([
+                                'nama' => $nama,
+                                'kategori' => trim($row['kategori']),
+                                'harga_jual' => $row['harga_jual'],
+                            ]);
 
-        while(($row = fgetcsv($resep_file, 1000, ',')) !== false){
-            if($header){
-                $header = false;
-                continue;
-            }
+                        $menuId = $menuLama->id;
+                    } else {
+                        $menuId = DB::table('menu')->insertGetId([
+                            'nama' => $nama,
+                            'kategori' => trim($row['kategori']),
+                            'harga_jual' => $row['harga_jual'],
+                            'status' => 'tersedia',
+                        ]);
+                    }
 
-            [$kode_menu, $namaBahanMentah, $takaran, $satuanResep] = $row;
+                    $mapKodeMenu[$kode] = $menuId;
+                    $daftarMenu[$menuId] = $nama;
+                }
 
-            $nama_menu = $map_kode_menu[trim($kode_menu)] ?? null;
-            if(!$nama_menu) 
-                continue;
+                $resepMasuk = 0;
+                $resepDilewati = [];
 
-            $menu = $daftar_menu->get(trim($nama_menu));
-            if (!$menu) 
-                continue;
+                foreach ($dataResep as $row) {
+                    $kodeMenu = trim($row['kode_menu']);
+                    $namaBahan = trim($row['nama_bahan']);
 
-            $bahanNormal = strtolower(trim(preg_replace('/\s+/', ' ', $namaBahanMentah)));
-            $bahan = $daftar_bahan->get($bahanNormal);
+                    if (!isset($mapKodeMenu[$kodeMenu])) {
+                        throw new \Exception("Kode menu {$kodeMenu} pada resep tidak ditemukan di menu.csv.");
+                    }
 
-            //penanganan typo menggunakan levenshtein / pencarian fleksibel
-            if(!$bahan){
-                foreach($daftar_bahan as $key => $b){
-                    if(levenshtein($bahanNormal, $key) <= 3|| str_contains($key,$bahanNormal)) {
-                        $bahan = $b;
-                        break;
+                    $menuId = $mapKodeMenu[$kodeMenu];
+                    $bahan = $this->cariBahan($namaBahan, $daftarBahan);
+
+                    if (!$bahan) {
+                        $resepDilewati[] = "{$kodeMenu}: {$namaBahan}";
+                        continue;
+                    }
+
+                    $takaran = (float) $row['takaran'];
+                    $satuanResep = strtolower(trim($row['satuan']));
+
+                    if (
+                        ($bahan->satuan_dasar === 'g' && !in_array($satuanResep, ['g', 'gram'])) ||
+                        ($bahan->satuan_dasar === 'ml' && !in_array($satuanResep, ['ml', 'mililiter'])) ||
+                        ($bahan->satuan_dasar === 'pcs' && $satuanResep !== 'pcs')
+                    ) {
+                        throw new \Exception("Satuan resep {$namaBahan} tidak sesuai dengan satuan dasar bahan.");
+                    }
+
+                    DB::table('resep')->updateOrInsert(
+                        [
+                            'menu_id' => $menuId,
+                            'bahan_id' => $bahan->id,
+                        ],
+                        [
+                            'takaran' => $takaran,
+                        ]
+                    );
+
+                    $resepMasuk++;
+                }
+
+                foreach ($mapKodeMenu as $menuId) {
+                    $adaResep = DB::table('resep')
+                        ->where('menu_id', $menuId)
+                        ->exists();
+
+                    if (!$adaResep) {
+                        DB::table('menu')
+                            ->where('id', $menuId)
+                            ->update(['status' => 'tidak tersedia']);
                     }
                 }
-            }
 
-            //jika bahan tidak dikenali
-            if(!$bahan) continue;
-
-            $exists = DB::table('resep')->where('menu_id', $menu->id)->where('bahan_id', $bahan->id)->exists();
-
-            if(!$exists){
-                DB::table('resep')->insert([
-                    'menu_id' => $menu->id,
-                    'bahan_id' => $bahan->id,
-                    'takaran' => $takaran,
+                session([
+                    'hasil_impor' => [
+                        'bahan' => count($dataBahan),
+                        'menu' => count($dataMenu),
+                        'resep_masuk' => $resepMasuk,
+                        'resep_dilewati' => $resepDilewati,
+                    ],
                 ]);
-            }
+            });
+
+            return redirect()
+                ->route('manajer.laporan.index')
+                ->with('success', 'Data CSV berhasil diimpor. Stok lama dan riwayat transaksi tetap dipertahankan.');
+
+        } catch (\Throwable $e) {
+            return back()->withInput()->with('error', $e->getMessage());
         }
-        fclose($resep_file);
-
-        //cek menu jika tidak memiliki resep akan otomatis nonaktif
-        $semua_menu = DB::table('menu')->get();
-        foreach($semua_menu as $m){
-            $ada_resep = DB::table('resep')->where('menu_id', $m->id)->exists();
-            if(!$ada_resep) {
-                DB::table('menu')->where('id', $m->id)->update(['status' => 'tidak tersedia']);
-            }
-        }
-
-        return redirect()->route('manajer.laporan.index')->with('success', 'data CSV berhasil diimpor');
-
     }
 }
