@@ -13,99 +13,103 @@
         </p>
     </div>
 
-    {{-- Kartu Statistik --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500">Menu Aktif</p>
-                    <h2 class="text-3xl font-bold text-gray-800 mt-2">0</h2>
-                    <p class="text-xs text-green-600 mt-2">Menu tersedia</p>
-                </div>
-            </div>
+            <p class="text-sm text-gray-500">Total Menu</p>
+            <h2 class="text-3xl font-bold text-gray-800 mt-2">
+                {{ $totalMenu }}
+            </h2>
+            <p class="text-xs text-green-600 mt-2">Seluruh menu terdaftar</p>
         </div>
 
-        {{-- Menu Tidak Aktif --}}
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500">Menu Tidak Aktif</p>
-                    <h2 class="text-3xl font-bold text-gray-800 mt-2">0</h2>
-                    <p class="text-xs text-red-500 mt-2">Menu dinonaktifkan</p>
-                </div>
-            </div>
+            <p class="text-sm text-gray-500">Total Bahan</p>
+            <h2 class="text-3xl font-bold text-gray-800 mt-2">
+                {{ $totalBahan }}
+            </h2>
+            <p class="text-xs text-blue-600 mt-2">Seluruh bahan terdaftar</p>
         </div>
 
-        {{-- Stok Bahan --}}
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500">Stok Bahan</p>
-                    <h2 class="text-3xl font-bold text-gray-800 mt-2">0</h2>
-                    <p class="text-xs text-orange-500 mt-2">Total bahan terdaftar</p>
-                </div>
-            </div>
+            <p class="text-sm text-gray-500">Penjualan Hari Ini</p>
+            <h2 class="text-3xl font-bold text-gray-800 mt-2">
+                Rp{{ number_format($penjualanHariIni, 0, ',', '.') }}
+            </h2>
+            <p class="text-xs text-orange-500 mt-2">Total penjualan hari ini</p>
         </div>
 
     </div>
 
-    {{-- Riwayat Stok Masuk --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-100">
 
         <div class="p-6 border-b border-gray-100">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-lg font-bold text-gray-800">
-                        Riwayat Stok Masuk
-                    </h2>
-                    <p class="text-sm text-gray-500 mt-1">
-                        Daftar bahan yang baru saja ditambahkan
-                    </p>
-                </div>
-            </div>
+            <h2 class="text-lg font-bold text-gray-800">
+                Stok Bahan Menipis
+            </h2>
+            <p class="text-sm text-gray-500 mt-1">
+                Daftar bahan yang stoknya mencapai batas minimum
+            </p>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
+
                 <thead class="bg-gray-50 text-gray-600">
                     <tr>
                         <th class="px-6 py-4 font-semibold">No</th>
-                        <th class="px-6 py-4 font-semibold">Tanggal</th>
                         <th class="px-6 py-4 font-semibold">Nama Bahan</th>
-                        <th class="px-6 py-4 font-semibold">Jumlah Masuk</th>
-                        <th class="px-6 py-4 font-semibold">Satuan</th>
+                        <th class="px-6 py-4 font-semibold">Stok Tersisa</th>
+                        <th class="px-6 py-4 font-semibold">Batas Minimum</th>
+                        <th class="px-6 py-4 font-semibold">Status</th>
                     </tr>
                 </thead>
 
-                <tbody>
-                    <tr>
-                        <td colspan="5" class="px-6 py-12 text-center">
-                            <div class="flex flex-col items-center">
-                                <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
-                                    <svg class="w-6 h-6 text-gray-400" fill="none"
-                                        stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M20 13V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2v-4M16 3v4M8 3v4M4 11h16"/>
-                                    </svg>
-                                </div>
+                <tbody class="divide-y divide-gray-100">
 
+                    @forelse ($bahanMenipis as $bahan)
+                        <tr>
+                            <td class="px-6 py-4">{{ $loop->iteration }}</td>
+
+                            <td class="px-6 py-4 font-medium text-gray-800">
+                                {{ $bahan->nama }}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                {{ number_format($bahan->stok, 3, ',', '.') }}
+                                {{ $bahan->satuan_dasar }}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                {{ number_format($bahan->batas_minimum, 3, ',', '.') }}
+                                {{ $bahan->satuan_dasar }}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-600">
+                                    Stok Menipis
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-6 py-12 text-center">
                                 <p class="text-gray-500 font-medium">
-                                    Belum ada riwayat stok masuk
+                                    Tidak ada stok bahan yang menipis
                                 </p>
                                 <p class="text-xs text-gray-400 mt-1">
-                                    Riwayat akan ditampilkan setelah ada penambahan stok bahan.
+                                    Semua stok bahan masih berada di atas batas minimum.
                                 </p>
-                            </div>
-                        </td>
-                    </tr>
+                            </td>
+                        </tr>
+                    @endforelse
+
                 </tbody>
+
             </table>
         </div>
 
     </div>
 
 </div>
-
 @endsection

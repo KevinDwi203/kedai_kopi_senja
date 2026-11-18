@@ -10,6 +10,7 @@ use App\Http\Controllers\ImporController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\PengaturanController;
+use App\Http\Controllers\DashboardController;
 
 Route::redirect('/', '/login');
 
@@ -19,12 +20,8 @@ Route::post('/login',[AuthController::class, 'login'])->name('login.process');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 
-// mengelompokkan route manajer
-Route::middleware(['auth', 'role:manajer'])->group(function () {
-    Route::get('/manajer/dashboard', function () {
-        return view('manajer.dashboard');
-    })->name('manajer.dashboard');
-
+    // mengelompokkan route manajer
+    Route::get('/manajer/dashboard', [DashboardController::class, 'manajer'])->name('manajer.dashboard');
     // bahan
     Route::get('/manajer/bahan', [BahanController::class, 'index'])->name('manajer.bahan.index');
     Route::post('/manajer/bahan', [BahanController::class, 'store'])->name('manajer.bahan.store');
@@ -53,13 +50,10 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
     // stok bahan
     Route::get('/manajer/index', [StokController::class, 'index'])->name('manajer.stok.index');
     Route::post('/manajer/index', [StokController::class, 'store'])->name('manajer.stok.store');
-});
 
-// mengelompokkan route kasir
-Route::middleware(['auth', 'role:kasir'])->group(function () {
-    Route::get('/kasir/dashboard', function () {
-        return view('kasir.dashboard');
-    })->name('kasir.dashboard');
+
+    // mengelompokkan route kasir
+    Route::get('/kasir/dashboard', [DashboardController::class, 'kasir'])->name('kasir.dashboard');
 
     //pesanan
     Route::get('/kasir/pesanan', [PesananController::class, 'index'])->name('kasir.pesanan.index');
@@ -70,7 +64,7 @@ Route::middleware(['auth', 'role:kasir'])->group(function () {
 
     //menu
     Route::get('/kasir/menu', [MenuController::class, 'kasirIndex'])->name('kasir.menu.index');
-});
+
 
 // pengaturan akun
 Route::middleware('auth')->group(function () {
