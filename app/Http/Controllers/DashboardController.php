@@ -35,34 +35,26 @@ class DashboardController extends Controller
 
     public function kasir()
     {
-        // Pesanan hari ini
         $pesananHariIni = Pesanan::whereDate('dibuatpada', today());
 
         $totalPesanan = (clone $pesananHariIni)->count();
 
-        $pesananBaru = (clone $pesananHariIni)
-            ->where('status', 'baru')
+        $totalPenjualan = (clone $pesananHariIni)
+            ->where('status', '!=', 'dibatalkan')
+            ->sum('total');
+
+        $pesananDibatalkan = (clone $pesananHariIni)
+            ->where('status', 'dibatalkan')
             ->count();
 
-        $pesananDiproses = (clone $pesananHariIni)
-            ->where('status', 'diproses')
-            ->count();
-
-        $pesananSelesai = (clone $pesananHariIni)
-            ->where('status', 'selesai')
-            ->count();
-
-        // Lima pesanan terbaru
-        $pesananTerbaru = Pesanan::with('user')
-            ->orderByDesc('dibuatpada')
+        $pesananTerbaru = Pesanan::orderByDesc('dibuatpada')
             ->take(5)
             ->get();
 
         return view('kasir.dashboard', compact(
             'totalPesanan',
-            'pesananBaru',
-            'pesananDiproses',
-            'pesananSelesai',
+            'totalPenjualan',
+            'pesananDibatalkan',
             'pesananTerbaru'
         ));
     }
