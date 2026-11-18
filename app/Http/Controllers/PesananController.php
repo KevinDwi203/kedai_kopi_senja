@@ -11,6 +11,45 @@ use Illuminate\Validation\ValidationException;
 
 class PesananController extends Controller
 {
+    public function index(Request $request)
+    {
+        $query = Pesanan::with('user')
+            ->withCount('itemPesanan');
+
+        if ($request->filled('search')) {
+            $search = preg_replace('/^KS-/i', '', $request->search);
+
+            if (is_numeric($search)) {
+                $query->where('id', $search);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        if ($request->filled('tanggal')) {
+            $query->whereDate('dibuatpada', $request->tanggal);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $pesanan = $query
+            ->orderByDesc('dibuatpada')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $daftarStatus = Pesanan::select('status')
+            ->distinct()
+            ->orderBy('status')
+            ->pluck('status');
+
+        return view('kasir.pesanan.index', compact(
+            'pesanan',
+            'daftarStatus'
+        ));
+    }
     public function create()
     {
         $menu = Menu::with('resep.bahan')

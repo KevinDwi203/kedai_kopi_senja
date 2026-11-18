@@ -54,7 +54,7 @@
                 </li>
 
                 <li>
-                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Daftar Pesanan</a>
+                    <a href="{{ route('kasir.pesanan.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Daftar Pesanan</a>
                 </li>
 
                 <li>

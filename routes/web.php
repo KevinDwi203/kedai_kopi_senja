@@ -61,6 +61,7 @@ Route::middleware(['auth', 'role:kasir'])->group(function () {
     })->name('kasir.dashboard');
 
     //pesanan
+    Route::get('/kasir/pesanan', [PesananController::class, 'index'])->name('kasir.pesanan.index');
     Route::get('/kasir/pesanan/buat', [PesananController::class, 'create'])->name('kasir.pesanan.create');
     Route::post('/kasir/pesanan', [PesananController::class, 'store'])->name('kasir.pesanan.store');
     Route::get('/kasir/pesanan/{id}/struk', [PesananController::class, 'struk'])->name('kasir.pesanan.struk');
