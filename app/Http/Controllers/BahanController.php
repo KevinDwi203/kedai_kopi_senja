@@ -35,16 +35,55 @@ class BahanController extends Controller
                 ->withErrors(['nama' => 'Nama bahan sudah ada di daftar. Silakan gunakan nama lain.']);
         }
 
-        Bahan::create([
-            'nama' => $nama,
-            'nama_normal' => $nama_normal,
-            'satuan_dasar' => $request->input('satuan_dasar'),
-            'stok' => $request->input('stok'),
-        ]);
+        try {
+            $response = Http::withHeaders([
+                'X-API-Key' => env('SUPPLIER_API_KEY')
+            ])->timeout(5)->get(env('SUPPLIER_URL'));
 
-        return redirect()->route('manajer.bahan.index')->with('success', 'Bahan berhasil ditambahkan.');
+            if (!$response->successful()) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['nama' => 'Gagal mengambil harga dari supplier. Silakan coba lagi.']);
+            }
+
+            $result = $response->json();
+            $dataBahan = $result['data'] ?? [];
+            $bahanSupplier = null;
+
+            foreach ($dataBahan as $item) {
+                $namaSupplier = Str::lower(trim(preg_replace('/\s+/', ' ', $item['nama'] ?? '')));
+
+                if ($namaSupplier === $nama_normal) {
+                    $bahanSupplier = $item;
+                    break;
+                }
+            }
+
+            if (!$bahanSupplier || !isset($bahanSupplier['harga_per_satuan']) || !is_numeric($bahanSupplier['harga_per_satuan'])) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['nama' => 'Bahan tidak ditemukan di data supplier atau harga belum tersedia.']);
+            }
+
+            Bahan::create([
+                'nama' => $nama,
+                'nama_normal' => $nama_normal,
+                'satuan_dasar' => $request->input('satuan_dasar'),
+                'stok' => $request->input('stok'),
+                'harga_per_satuan' => $bahanSupplier['harga_per_satuan'],
+                'tanggal_harga' => $result['diperbarui'] ?? date('Y-m-d'),
+            ]);
+
+            return redirect()->route('manajer.bahan.index')
+                ->with('success', 'Bahan berhasil ditambahkan.');
+
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['nama' => 'Tidak dapat terhubung ke supplier. Silakan coba lagi.']);
+        }
     }
-
+    
     public function update(Request $request, $id)
     {
         $bahan = Bahan::findOrFail($id);
