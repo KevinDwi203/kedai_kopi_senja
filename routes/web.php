@@ -65,9 +65,9 @@ Route::middleware(['auth', 'role:kasir'])->group(function () {
     Route::get('/kasir/pesanan/buat', [PesananController::class, 'create'])->name('kasir.pesanan.create');
     Route::post('/kasir/pesanan', [PesananController::class, 'store'])->name('kasir.pesanan.store');
     Route::get('/kasir/pesanan/{id}/struk', [PesananController::class, 'struk'])->name('kasir.pesanan.struk');
+    Route::patch('/kasir/pesanan/{id}/status', [PesananController::class, 'updateStatus'])->name('kasir.pesanan.status');
 
     //menu
-    // menu
     Route::get('/kasir/menu', [MenuController::class, 'kasirIndex'])->name('kasir.menu.index');
 });
 

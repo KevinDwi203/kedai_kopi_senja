@@ -211,4 +211,61 @@ class PesananController extends Controller
 
         return view('kasir.pesanan.struk', compact('pesanan', 'kodePesanan'));
     }
+    public function updateStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:diproses,selesai,dibatalkan',
+        ]);
+
+        DB::transaction(function () use ($request, $id) {
+            $pesanan = Pesanan::with('itemPesanan.menu.resep.bahan')
+                ->lockForUpdate()
+                ->findOrFail($id);
+
+            $statusLama = $pesanan->status;
+            $statusBaru = $request->status;
+
+            $transisiDiizinkan = [
+                'baru' => ['diproses', 'dibatalkan'],
+                'diproses' => ['selesai', 'dibatalkan'],
+            ];
+
+            if (!in_array($statusBaru, $transisiDiizinkan[$statusLama] ?? [])) {
+                throw ValidationException::withMessages([
+                    'status' => 'Perubahan status pesanan tidak diizinkan.',
+                ]);
+            }
+
+            if ($statusBaru === 'dibatalkan') {
+                foreach ($pesanan->itemPesanan as $item) {
+                    if (!$item->menu || $item->menu->resep->isEmpty()) {
+                        throw ValidationException::withMessages([
+                            'status' => 'Resep menu tidak ditemukan. Stok tidak dapat dikembalikan.',
+                        ]);
+                    }
+
+                    foreach ($item->menu->resep as $resep) {
+                        if (!$resep->bahan) {
+                            throw ValidationException::withMessages([
+                                'status' => 'Data bahan tidak ditemukan. Stok tidak dapat dikembalikan.',
+                            ]);
+                        }
+
+                        $jumlahKembali = $resep->takaran * $item->jumlah;
+
+                        DB::table('bahan')
+                            ->where('id', $resep->bahan_id)
+                            ->increment('stok', $jumlahKembali);
+                    }
+                }
+            }
+
+            $pesanan->update([
+                'status' => $statusBaru,
+            ]);
+        });
+
+        return redirect()->route('kasir.pesanan.index')
+            ->with('success', 'Status pesanan berhasil diperbarui.');
+    }
 }

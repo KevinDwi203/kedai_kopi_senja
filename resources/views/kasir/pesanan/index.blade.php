@@ -18,6 +18,18 @@
             </p>
         </div>
 
+        @if (session('success'))
+            <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+                {{ $errors->first() }}
+            </div>
+        @endif
+        
         <a href="{{ route('kasir.pesanan.create') }}"
             class="bg-[#F47B20] text-white px-5 py-2.5 rounded-lg font-semibold text-sm hover:bg-orange-600 transition text-center">
             + Buat Pesanan
@@ -196,63 +208,66 @@
                             </td>
 
                             <td class="px-5 py-4 text-center">
-
                                 <span class="px-3 py-1 rounded-full text-xs font-semibold
                                     {{ $item->status == 'baru'
                                         ? 'bg-blue-100 text-blue-700'
                                         : 'bg-gray-100 text-gray-700' }}">
                                     {{ ucfirst($item->status) }}
                                 </span>
-
                             </td>
 
-                            <td class="px-5 py-4 text-center">
+                            <td class="px-5 py-4">
+                                <div class="flex flex-col items-center gap-2">
+                                    <a href="{{ route('kasir.pesanan.struk', $item->id) }}" class="text-[#F47B20] font-semibold hover:text-orange-700">Detail</a>
 
-                                <a
-                                    href="{{ route('kasir.pesanan.struk', $item->id) }}"
-                                    class="inline-block text-[#F47B20] font-semibold hover:text-orange-700"
-                                >
-                                    Detail
-                                </a>
+                                    @if (in_array($item->status, ['baru', 'diproses']))
+                                        <form action="{{ route('kasir.pesanan.status', $item->id) }}" method="POST" class="flex flex-col gap-2">
+                                            @csrf
+                                            @method('PATCH')
 
+                                            <select name="status" class="border border-gray-300 rounded-lg px-2 py-1.5 text-xs">
+                                                @if ($item->status === 'baru')
+                                                    <option value="diproses">Diproses</option>
+                                                @endif
+
+                                                @if ($item->status === 'diproses')
+                                                    <option value="selesai">Selesai</option>
+                                                @endif
+
+                                                <option value="dibatalkan">Dibatalkan</option>
+                                            </select>
+
+                                            <button type="submit"
+                                                onclick="return confirm('Yakin ingin mengubah status pesanan ini?')"
+                                                class="bg-[#F47B20] text-white rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-orange-600">
+                                                Ubah Status
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-xs text-gray-400">
+                                            Status final
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
-
                         </tr>
-
                     @empty
-
                         <tr>
                             <td colspan="9" class="px-5 py-12 text-center">
-
-                                <p class="text-gray-500 font-medium">
-                                    Belum ada pesanan.
-                                </p>
-
-                                <p class="text-sm text-gray-400 mt-1">
-                                    Pesanan yang dibuat akan muncul di sini.
-                                </p>
-
+                                <p class="text-gray-500 font-medium">Belum ada pesanan.</p>
+                                <p class="text-sm text-gray-400 mt-1">Pesanan yang dibuat akan muncul di sini.</p>
                             </td>
                         </tr>
-
                     @endforelse
-
                 </tbody>
-
             </table>
-
         </div>
 
         @if ($pesanan->hasPages())
-
             <div class="p-5 border-t border-gray-100">
                 {{ $pesanan->links() }}
             </div>
-
         @endif
-
     </div>
-
 </div>
-
 @endsection
