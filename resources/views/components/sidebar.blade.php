@@ -46,7 +46,7 @@
                     <a href="{{ route('kasir.dashboard') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Dashboard</a>
                 </li>
                 <li>
-                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Daftar Menu</a>
+                    <a href="{{ route('kasir.menu.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Daftar Menu</a>
                 </li>
 
                 <li>

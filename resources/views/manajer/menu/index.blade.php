@@ -90,9 +90,8 @@
                     <label class="block text-gray-700 font-medium mb-1">Kategori</label>
                     <select name="kategori" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
                         <option value="">Pilih Kategori</option>
-                        <option value="kopi" {{ old('kategori') == 'kopi' ? 'selected' : '' }}>Kopi</option>
-                        <option value="non-kopi" {{ old('kategori') == 'non-kopi' ? 'selected' : '' }}>Non-Kopi</option>
                         <option value="makanan" {{ old('kategori') == 'makanan' ? 'selected' : '' }}>Makanan</option>
+                        <option value="minuman" {{ old('kategori') == 'minuman' ? 'selected' : '' }}>Minuman</option>
                     </select>
                 </div>
                 <div class="mb-4">
@@ -132,10 +131,10 @@
                     <div class="mb-4">
                         <label class="block text-gray-700 font-medium mb-1">Kategori</label>
                         @php $selectedKat = $isErrorThisModal ? old('kategori') : $item->kategori; @endphp
+
                         <select name="kategori" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
-                            <option value="kopi" {{ $selectedKat === 'kopi' ? 'selected' : '' }}>Kopi</option>
-                            <option value="non-kopi" {{ $selectedKat === 'non-kopi' ? 'selected' : '' }}>Non-Kopi</option>
                             <option value="makanan" {{ $selectedKat === 'makanan' ? 'selected' : '' }}>Makanan</option>
+                            <option value="minuman" {{ $selectedKat === 'minuman' ? 'selected' : '' }}>Minuman</option>
                         </select>
                     </div>
                     <div class="mb-4">

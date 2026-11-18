@@ -23,12 +23,37 @@ class MenuController extends Controller
         }
         return view('manajer.menu.index', compact('menu'));
     }
+    public function kasirIndex(Request $request)
+    {
+        $query = Menu::with('resep.bahan');
+
+        if ($request->filled('search')) {
+            $query->where('nama', 'like', '%' . $request->search . '%');
+        }
+
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->kategori);
+        }
+
+        $menu = $query->orderBy('nama')->get();
+
+        foreach ($menu as $m) {
+            $m->bisa_dipesan = $m->status === 'tersedia'
+                && $m->resep->isNotEmpty()
+                && $m->resep->every(function ($resep) {
+                    return $resep->bahan
+                        && $resep->bahan->stok >= $resep->takaran;
+                });
+        }
+
+        return view('kasir.menu.index', compact('menu'));
+    }
 
     public function store(Request $request)
     {
         $request->validate([
             'nama' => 'required|string|max:255',
-            'kategori' => 'required|in:kopi,non-kopi,makanan',
+            'kategori' => 'required|in:makanan,minuman',
             'harga_jual' => 'required|numeric|min:0',
         ]);
 
