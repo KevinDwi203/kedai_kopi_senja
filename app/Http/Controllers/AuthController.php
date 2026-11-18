@@ -48,7 +48,7 @@ class AuthController extends Controller
 
         //mengembalikan ke form login dengan pesan error
         return back()->withErrors([
-            'username' => 'username atau password yang anda masukkan salah',
+            'username' => 'Username atau password yang Anda masukkan salah.',
         ])->onlyInput('username');
     }
     //memproses logout 

@@ -24,28 +24,40 @@
             <p class = "text-lg my-4">Silakan login untuk mengakses sistem</p>
             <div class = "bg-white p-8 rounded-lg shadow-md w-full max-w-md">
                 <h2 class = "text-2xl font-bold mb-4 text-center">Login</h2>
+                @if ($errors->any())
+                    <div class="flex items-center gap-3 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-5">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+
+                        <div>
+                            <p class="font-semibold text-sm">Login Gagal!</p>
+                            <p class="text-xs mt-1">{{ $errors->first() }}</p>
+                        </div>
+                    </div>
+                @endif
                 <form action="{{route('login.process')}}" method="POST">
                     @csrf
                     <div class = "mb-4">
                         <h3 class = "text-lg m-1">USERNAME</h3>
-                        <input class = "w-full border border-gray-300 rounded-lg p-2"
-                        type="text" 
-                        name="username" 
-                        id="username" 
-                        placeholder="Masukkan Username..." 
-                        required
-                        >
+                        <input class="w-full border border-gray-300 rounded-lg p-2"
+                            type="text"
+                            name="username"
+                            id="username"
+                            placeholder="Masukkan Username..."
+                            value="{{ old('username') }}"
+                            required>
                         <br><br>
 
                         <h3 class = "text-lg m-1">PASSWORD</h3>
-                        <input class = "w-full border border-gray-300 rounded-lg p-2"
-                        type="password" 
-                        name="password" 
-                        id="password" 
-                        placeholder="Masukkan Password..." 
-                        required
-                        >
+                        <input class="w-full border border-gray-300 rounded-lg p-2"
+                            type="password"
+                            name="password"
+                            id="password"
+                            placeholder="Masukkan Password..."
+                            required>
                         <br><br>
+                        
                         <div class="flex items-center justify-between">
                             <label class="flex items-center cursor-pointer">
                                 <input type="checkbox" class="form-checkbox h-5 w-5 text-blue-500">
