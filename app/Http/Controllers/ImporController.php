@@ -22,6 +22,7 @@ class ImporController extends Controller
         ]);
 
         DB::transaction(function() use($request){
+            DB::table('pembelian_bahan')->delete();
             DB::table('resep')->delete();
             DB::table('menu')->delete();
             DB::table('bahan')->delete();

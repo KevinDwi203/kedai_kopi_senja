@@ -32,7 +32,7 @@
                     <a href="{{ route('manajer.resep.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Kelola Resep</a>
                 </li>
                 <li>
-                    <a href="#" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Stok Masuk</a>
+                    <a href="{{ route('manajer.stok.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Stok Masuk</a>
                 </li>
                 <li>
                     <a href="{{ route('manajer.laporan.index') }}" class="block px-4 py-3 hover:bg-orange-800 transition duration-300">Laporan</a>

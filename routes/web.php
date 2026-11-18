@@ -7,6 +7,7 @@ use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ResepController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\ImporController;
+use App\Http\Controllers\StokController;
 
 Route::redirect('/', '/login');
 
@@ -43,9 +44,13 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
     // laporan
     Route::get('/manajer/laporan', [LaporanController::class, 'index'])->name('manajer.laporan.index');
 
-    //impor CSV
+    // impor CSV
     Route::get('/manajer/impor', [ImporController::class, 'index'])->name('manajer.impor.index');
     Route::post('/manajer/impor', [ImporController::class, 'proses'])->name('manajer.impor.proses');
+
+    // stok bahan
+    Route::get('/manajer/index', [StokController::class, 'index'])->name('manajer.stok.index');
+    Route::post('/manajer/index', [StokController::class, 'store'])->name('manajer.stok.store');
 });
 
 // mengelompokkan route kasir
