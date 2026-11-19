@@ -11,11 +11,14 @@ use Illuminate\Validation\ValidationException;
 
 class PesananController extends Controller
 {
+    // Menampilkan daftar pesanan untuk Kasir dengan filter dan paginasi
     public function index(Request $request)
     {
+        // Query pesanan beserta relasi kasir pembuat dan hitungan item menu
         $query = Pesanan::with('user')
             ->withCount('itemPesanan');
 
+        // Filter pencarian berdasarkan kode transaksi
         if ($request->filled('search')) {
             $search = preg_replace('/^KS-/i', '', $request->search);
 
@@ -50,12 +53,15 @@ class PesananController extends Controller
             'daftarStatus'
         ));
     }
+
+    // Menampilkan form pembuatan pesanan kasir beserta deteksi stok menu
     public function create()
     {
         $menu = Menu::with('resep.bahan')
             ->orderBy('nama')
             ->get();
 
+        // Pengecekan otomatis ketersediaan menu 
         foreach ($menu as $item) {
             $item->bisa_dipesan = $item->status === 'tersedia'
                 && $item->resep->isNotEmpty()
@@ -68,6 +74,7 @@ class PesananController extends Controller
         return view('kasir.pesanan.create', compact('menu'));
     }
 
+    // Memproses pesanan baru
     public function store(Request $request)
     {
         $request->validate([
@@ -87,6 +94,7 @@ class PesananController extends Controller
             'items.*.min' => 'Jumlah menu tidak boleh negatif.',
         ]);
 
+        // Menyaring hanya menu yang jumlah porsinya lebih dari 0
         $itemsDipilih = collect($request->items)
             ->filter(fn ($jumlah) => $jumlah > 0);
 
@@ -96,12 +104,15 @@ class PesananController extends Controller
             ]);
         }
 
+        // Eksekusi transaksi database untuk menjamin integritas data dan stok
         $pesanan = DB::transaction(function () use ($request, $itemsDipilih) {
+            // Mengambil data menu yang dipesan beserta resep dan bahannya
             $menu = Menu::with('resep.bahan')
                 ->whereIn('id', $itemsDipilih->keys())
                 ->get()
                 ->keyBy('id');
 
+            // Validasi keberadaan seluruh menu yang dipilih
             if ($menu->count() !== $itemsDipilih->count()) {
                 throw ValidationException::withMessages([
                     'items' => 'Ada menu yang tidak ditemukan.',
@@ -111,21 +122,25 @@ class PesananController extends Controller
             $kebutuhanBahan = [];
             $subtotal = 0;
 
+            // Perhitungan kebutuhan bahan gabungan antar seluruh menu dalam pesanan
             foreach ($itemsDipilih as $menuId => $jumlah) {
                 $itemMenu = $menu->get($menuId);
 
+                // Menu yang tidak aktif tidak dapat dipesan
                 if ($itemMenu->status !== 'tersedia') {
                     throw ValidationException::withMessages([
                         'items' => "Menu {$itemMenu->nama} sedang tidak tersedia.",
                     ]);
                 }
 
+                // Menu tanpa resep tidak dapat dipesan
                 if ($itemMenu->resep->isEmpty()) {
                     throw ValidationException::withMessages([
                         'items' => "Resep menu {$itemMenu->nama} belum tersedia.",
                     ]);
                 }
 
+                // Menghitung total kebutuhan setiap bahan: takaran x porsi pesanan
                 foreach ($itemMenu->resep as $resep) {
                     if (!$resep->bahan) {
                         throw ValidationException::withMessages([
@@ -136,13 +151,16 @@ class PesananController extends Controller
                     $bahanId = $resep->bahan_id;
                     $kebutuhan = $resep->takaran * $jumlah;
 
+                    // Mengakumulasikan kebutuhan jika bahan yang sama digunakan di beberapa menu
                     $kebutuhanBahan[$bahanId] =
                         ($kebutuhanBahan[$bahanId] ?? 0) + $kebutuhan;
                 }
 
+                // Akumulasi harga jual subtotal pesanan
                 $subtotal += $itemMenu->harga_jual * $jumlah;
             }
 
+            // Kunci baris data bahan di database
             $stokBahan = DB::table('bahan')
                 ->whereIn('id', array_keys($kebutuhanBahan))
                 ->orderBy('id')
@@ -150,6 +168,7 @@ class PesananController extends Controller
                 ->get()
                 ->keyBy('id');
 
+            // Validasi kecukupan stok: jika stok kurang, pesanan ditolak
             foreach ($kebutuhanBahan as $bahanId => $kebutuhan) {
                 $bahan = $stokBahan->get($bahanId);
 
@@ -165,10 +184,12 @@ class PesananController extends Controller
                 }
             }
 
+            // Perhitungan biaya: service charge 5% dan pajak 10% 
             $serviceCharge = round($subtotal * 0.05, 2);
             $pajak = round($subtotal * 0.10, 2);
             $total = $subtotal + $serviceCharge + $pajak;
 
+            // Menyimpan data utama pesanan ke tabel pesanan
             $pesanan = Pesanan::create([
                 'user_id' => Auth::id(),
                 'nomor_meja' => $request->nomor_meja,
@@ -181,6 +202,7 @@ class PesananController extends Controller
                 'dibuatpada' => now(),
             ]);
 
+            // Menyimpan rincian item pesanan
             foreach ($itemsDipilih as $menuId => $jumlah) {
                 $itemMenu = $menu->get($menuId);
 
@@ -191,6 +213,7 @@ class PesananController extends Controller
                 ]);
             }
 
+            // Pemotongan stok bahan otomatis sesuai kebutuhan resep pesanan
             foreach ($kebutuhanBahan as $bahanId => $kebutuhan) {
                 DB::table('bahan')
                     ->where('id', $bahanId)
@@ -202,6 +225,8 @@ class PesananController extends Controller
 
         return redirect()->route('kasir.pesanan.struk', $pesanan->id);
     }
+
+    // Menampilkan struk pesanan yang memuat rincian pesanan
     public function struk($id)
     {
         $pesanan = Pesanan::with(['itemPesanan.menu', 'user'])
@@ -211,6 +236,7 @@ class PesananController extends Controller
 
         return view('kasir.pesanan.struk', compact('pesanan', 'kodePesanan'));
     }
+
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
@@ -218,6 +244,7 @@ class PesananController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $id) {
+            // Ambil pesanan dengan kunci lockForUpdate
             $pesanan = Pesanan::with('itemPesanan.menu.resep.bahan')
                 ->lockForUpdate()
                 ->findOrFail($id);
@@ -225,17 +252,20 @@ class PesananController extends Controller
             $statusLama = $pesanan->status;
             $statusBaru = $request->status;
 
+            // Aturan alur transisi status
             $transisiDiizinkan = [
                 'baru' => ['diproses', 'dibatalkan'],
                 'diproses' => ['selesai', 'dibatalkan'],
             ];
 
+            // Validasi apakah transisi status diizinkan
             if (!in_array($statusBaru, $transisiDiizinkan[$statusLama] ?? [])) {
                 throw ValidationException::withMessages([
                     'status' => 'Perubahan status pesanan tidak diizinkan.',
                 ]);
             }
 
+            // Logika pengembalian stok jika pesanan dibatalkan
             if ($statusBaru === 'dibatalkan') {
                 foreach ($pesanan->itemPesanan as $item) {
                     if (!$item->menu || $item->menu->resep->isEmpty()) {
@@ -244,6 +274,7 @@ class PesananController extends Controller
                         ]);
                     }
 
+                    // Menghitung jumlah bahan yang dikembalikan ke stok
                     foreach ($item->menu->resep as $resep) {
                         if (!$resep->bahan) {
                             throw ValidationException::withMessages([
@@ -253,6 +284,7 @@ class PesananController extends Controller
 
                         $jumlahKembali = $resep->takaran * $item->jumlah;
 
+                        // Tambahkan kembali stok bahan ke database
                         DB::table('bahan')
                             ->where('id', $resep->bahan_id)
                             ->increment('stok', $jumlahKembali);
@@ -260,6 +292,7 @@ class PesananController extends Controller
                 }
             }
 
+            // Perbarui status pesanan
             $pesanan->update([
                 'status' => $statusBaru,
             ]);

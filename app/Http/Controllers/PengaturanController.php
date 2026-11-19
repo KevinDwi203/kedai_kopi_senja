@@ -12,8 +12,10 @@ class PengaturanController extends Controller
         return view('pengaturan.index');
     }
 
+    // Memproses penggantian password akun staf 
     public function updatePassword(Request $request)
     {
+        // Validasi password lama sesuai dan password baru minimal 8 karakter dengan konfirmasi
         $validated = $request->validate([
             'password_lama' => ['required', 'current_password'],
             'password_baru' => ['required', 'string', 'min:8', 'confirmed'],
@@ -27,6 +29,7 @@ class PengaturanController extends Controller
 
         $user = Auth::user();
 
+        // Mengupdate password user
         $user->password = $validated['password_baru'];
         $user->save();
 

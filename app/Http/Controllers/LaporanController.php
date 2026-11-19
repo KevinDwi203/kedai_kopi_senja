@@ -7,13 +7,14 @@ use Illuminate\Support\Facades\DB;
 
 class LaporanController extends Controller
 {
+    // Menampilkan seluruh laporan manajer
     public function index(Request $request)
     {
-        // Filter Periode Tanggal (Default: Awal bulan ini sampai hari ini)
+        // Filter Periode Tanggal
         $dariTanggal = $request->input('dari_tanggal', date('Y-m-01'));
         $sampaiTanggal = $request->input('sampai_tanggal', date('Y-m-d'));
 
-        // 1. Laporan Penjualan per Menu per Periode (Sesuai ERD: item_pesanan & pesanan)
+        //Laporan Penjualan per Menu
         $laporanPenjualan = DB::table('item_pesanan')
             ->join('pesanan', 'item_pesanan.pesanan_id', '=', 'pesanan.id')
             ->join('menu', 'item_pesanan.menu_id', '=', 'menu.id')
@@ -29,13 +30,13 @@ class LaporanController extends Controller
             ->orderByDesc('total_terjual')
             ->get();
 
-        // 2. Daftar Bahan Menipis (Sesuai ERD: stok <= batas_minimum)
+        //Daftar Bahan Menipis
         $bahanMenipis = DB::table('bahan')
             ->whereColumn('stok', '<=', 'batas_minimum')
             ->orderBy('nama')
             ->get();
 
-        // 3. HPP dan Margin per Menu (Sesuai ERD: resep.takaran * bahan.harga_per_satuan)
+        //HPP dan Margin per Menu
         $menus = DB::table('menu')->orderBy('nama')->get();
         $resepPerMenu = DB::table('resep')
             ->join('bahan', 'resep.bahan_id', '=', 'bahan.id')
@@ -47,6 +48,7 @@ class LaporanController extends Controller
             ->get()
             ->groupBy('menu_id');
 
+        // Menghitung HPP dan Margin untuk setiap menu
         $menuMargins = $menus->map(function ($menu) use ($resepPerMenu) {
             $komposisi = $resepPerMenu->get($menu->id, collect());
             $hpp = $komposisi->sum(function ($item) {

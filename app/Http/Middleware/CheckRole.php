@@ -10,14 +10,17 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CheckRole
 {
+    //memeriksa role pengguna
     public function handle(Request $request, Closure $next, ...$role): Response
     {
-       if (!Auth::check()){
+        //Cek apakah pengguna sudah login
+        if (!Auth::check()){
             return redirect()->route('login');
         }
 
         $user = Auth::user();
 
+        //Cek apakah role pengguna sesuai
         if (in_array($user->role, $role)) {
             return $next($request);
         }
