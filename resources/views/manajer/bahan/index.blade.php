@@ -11,23 +11,47 @@
                 Pengelolaan bahan baku 
             </p>
         </div>
-        <div class="flex justify-end w-full gap-4 w-full">
-            <button type="button" onclick="document.getElementById('TambahBahan').classList.remove('hidden')" class="bg-[#F47B20] text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition duration-300 ">
+        <div class="flex justify-end items-center w-full gap-4">
+            <button type="button" onclick="document.getElementById('TambahBahan').classList.remove('hidden')" class="bg-[#F47B20] text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition duration-300">
                 + Tambah Bahan
             </button>
-        </div>
-        
-        <form action="{{ route('manajer.bahan.sinkronisasi') }}" method="POST" class="inline-block">
-            @csrf
-            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow font-medium text-sm flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                Sinkronisasi Harga Supplier
-            </button>
-        </form>
-    </div>
 
+            <form action="{{ route('manajer.bahan.sinkronisasi') }}" method="POST">
+                @csrf
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow font-medium text-sm flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Sinkronisasi Harga Supplier
+                </button>
+            </form>
+        </div>
+    </div>
+    @if (session('success'))
+        <div class="mb-5 flex items-center rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if (session('warning'))
+        <div class="mb-5 flex items-center rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm font-medium text-yellow-700">
+            {{ session('warning') }}
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="mb-5 flex items-center rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
     <div class="flex flex-col gap-4">
         <div class="overflow-x-auto">
             <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
@@ -71,8 +95,7 @@
                                 <button
                                     type="button"
                                     onclick="document.getElementById('EditBahan{{ $item->id }}').classList.remove('hidden')"
-                                    class="text-blue-600 hover:text-blue-900 font-medium"
-                                >
+                                    class="text-blue-600 hover:text-blue-900 font-medium">
                                     Edit
                                 </button>
                             </td>

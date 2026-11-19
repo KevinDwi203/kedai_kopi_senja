@@ -116,39 +116,57 @@ class BahanController extends Controller
 
         return redirect()->route('manajer.bahan.index')->with('success', 'Bahan berhasil diperbarui.');
     }
+    public function sinkronisasiSupplier()
+    {
+        try {
+            $response = Http::withHeaders([
+                'X-API-Key' => env('SUPPLIER_API_KEY')
+            ])->timeout(5)->get(env('SUPPLIER_URL'));
 
-        public function sinkronisasiSupplier()
-        {
-            $url = env('SUPPLIER_URL');
-            $apiKey = env('SUPPLIER_API_KEY');
-
-            try {
-                $response = Http::withHeaders([
-                    'X-API-Key' => $apiKey
-                ])->timeout(5)->get($url);
-
-                if ($response->successful()) {
-                    $result = $response->json();
-                    $dataBahan = $result['data'] ?? [];
-                    $tanggalPembaruan = $result['diperbarui'] ?? date('Y-m-d');
-
-                    foreach ($dataBahan as $item) {
-                        $namaBahanSupplier = strtolower(trim($item['nama']));
-                        
-                        DB::table('bahan')
-                            ->where('nama_normal', $namaBahanSupplier)
-                            ->update([
-                                'harga_per_satuan' => $item['harga_per_satuan'],
-                                'tanggal_harga' => $tanggalPembaruan
-                            ]);
-                    }
-
-                    return back()->with('success', 'Harga bahan berhasil disinkronkan dari supplier!');
-                } else {
-                    return back()->with('warning', 'Layanan supplier menolak akses (API Key salah) atau error. Sistem menggunakan harga terakhir yang tersimpan.');
-                }
-            } catch (\Exception $e) {
-                return back()->with('warning', 'Gagal terhubung ke layanan supplier. Sistem tetap menggunakan harga terakhir yang tersimpan.');
+            if ($response->status() === 401 || $response->status() === 403) {
+                return back()->with('warning', 'API Key supplier salah atau akses ditolak. Harga terakhir tetap digunakan.');
             }
+
+            if (!$response->successful()) {
+                return back()->with('warning', 'Supplier mengalami error. Harga terakhir tetap digunakan.');
+            }
+
+            $result = $response->json();
+
+            if (!isset($result['data']) || !is_array($result['data'])) {
+                return back()->with('warning', 'Data supplier tidak valid. Harga terakhir tetap digunakan.');
+            }
+
+            $dataBahan = $result['data'];
+            $tanggalPembaruan = $result['diperbarui'] ?? date('Y-m-d');
+
+            foreach ($dataBahan as $item) {
+                if (
+                    !isset($item['nama'], $item['harga_per_satuan']) ||
+                    !is_numeric($item['harga_per_satuan']) ||
+                    $item['harga_per_satuan'] < 0
+                ) {
+                    return back()->with('warning', 'Data harga supplier tidak valid. Harga terakhir tetap digunakan.');
+                }
+            }
+
+            DB::transaction(function () use ($dataBahan, $tanggalPembaruan) {
+                foreach ($dataBahan as $item) {
+                    $namaBahanSupplier = strtolower(trim($item['nama']));
+
+                    DB::table('bahan')
+                        ->where('nama_normal', $namaBahanSupplier)
+                        ->update([
+                            'harga_per_satuan' => $item['harga_per_satuan'],
+                            'tanggal_harga' => $tanggalPembaruan
+                        ]);
+                }
+            });
+
+            return back()->with('success', 'Harga bahan berhasil disinkronkan dari supplier!');
+
+        } catch (\Exception $e) {
+            return back()->with('warning', 'Supplier tidak dapat dihubungi. Harga terakhir tetap digunakan.');
         }
+    }
 }
