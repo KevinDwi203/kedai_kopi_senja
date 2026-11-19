@@ -52,6 +52,7 @@
             @endforeach
         </div>
     @endif
+    
     <div class="flex flex-col gap-4">
         <div class="overflow-x-auto">
             <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
@@ -68,6 +69,7 @@
                     </tr>
                 </thead>
                 <tbody>
+                    
                     @forelse ($bahan as $item)
                         <tr class="border-t border-gray-200 hover:bg-gray-50">
                             <td class="py-3 px-4">{{ $item->nama }}</td>
@@ -81,7 +83,6 @@
                                 {{ $item->tanggal_harga ? \Carbon\Carbon::parse($item->tanggal_harga)->format('d/m/Y') : '-' }}
                             </td>
 
-                            {{-- logika --}}
                             <td class="px-6 py-4 whitespace-nowrap">
                                 @if ($item->stok <= 0)
                                     <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700">Habis</span>
@@ -91,6 +92,7 @@
                                     <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-700">Aman</span>
                                 @endif
                             </td>
+    
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <button
                                     type="button"
@@ -111,8 +113,7 @@
             </table>
         </div>
     </div>
-
-    {{-- Tambah Bahan --}}
+    
     @php
         $isTambahError = !session('edit_id') && ($errors->has('nama') || $errors->has('satuan_dasar') || $errors->has('stok') || $errors->has('batas_minimum'));
     @endphp
@@ -161,7 +162,6 @@
         </div>
     </div>
     
-    {{-- Edit Bahan --}}
     @foreach ($bahan as $item)
         @php
             $isErrorThisModal = session('edit_id') == $item->id;

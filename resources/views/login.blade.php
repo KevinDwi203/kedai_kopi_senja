@@ -18,12 +18,13 @@
         </div>
     </div>
 
-        {{-- bagian kanan --}}
+        {{-- Bagian Kanan --}}
         <div class = "w-3/5 bg-[#F4F4F4] flex flex-col justify-center items-center p-8">
             <h1 class = "text-3xl font-bold">Selamat Datang</h1>
             <p class = "text-lg my-4">Silakan login untuk mengakses sistem</p>
             <div class = "bg-white p-8 rounded-lg shadow-md w-full max-w-md">
                 <h2 class = "text-2xl font-bold mb-4 text-center">Login</h2>
+                
                 @if ($errors->any())
                     <div class="flex items-center gap-3 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-5">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -65,6 +66,7 @@
                             </label>
                             <a href="#" class="text-orange-500 hover:underline w-full text-right block">Lupa Password?</a>
                         </div>
+                        
                         <button class = "bg-[#F47B20] text-white py-2 px-4 rounded-lg w-full mt-4 hover:bg-orange-600 transition duration-300">Login</button>
                         <div class="mt-4 text-center">
                             <footer>

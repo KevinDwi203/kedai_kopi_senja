@@ -89,7 +89,7 @@ class BahanController extends Controller
                 ->withErrors(['nama' => 'Tidak dapat terhubung ke supplier. Silakan coba lagi.']);
         }
     }
-    
+
     public function update(Request $request, $id)
     {
         $bahan = Bahan::findOrFail($id);

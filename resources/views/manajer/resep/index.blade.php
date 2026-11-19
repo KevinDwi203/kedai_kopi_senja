@@ -3,6 +3,7 @@
 @section('content')
 <div class="p-6 space-y-6">
 
+    {{-- Form Tambah Resep Baru --}}
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-bold text-gray-800">Kelola Resep</h1>
@@ -31,6 +32,7 @@
         </div>
     @endif
 
+    {{-- Form Tambah / Edit Komposisi Resep Multi-Bahan --}}
     @if ($formTampil)
         <div class="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
 
@@ -60,6 +62,7 @@
                     @method('PUT')
                 @endif
 
+                {{-- Pilihan menu: jika tambah baru hanya menampilkan menu yang belum punya resep --}}
                 @if (!$editMenu)
                     <div class="mb-6">
                         <label class="mb-2 block text-sm font-medium text-gray-700">
@@ -103,6 +106,7 @@
                     </p>
                 </div>
 
+                {{-- Baris isian multi-bahan dan takaran resep --}}
                 <div class="space-y-4">
                     @foreach ($formRows as $index => $row)
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -165,6 +169,7 @@
         </div>
     @endif
 
+    {{-- Menampilkan Daftar Resep dan Rincian Komposisinya --}}
     <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
 
         <div class="border-b border-gray-100 p-6">
@@ -231,8 +236,6 @@
                 </tbody>
             </table>
         </div>
-
     </div>
-
 </div>
 @endsection

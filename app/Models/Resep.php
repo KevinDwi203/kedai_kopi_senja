@@ -8,12 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Resep extends Model
 {
     protected $table = 'resep';
-    public $incrementing = false; //karena bukan auto-increment id tunggal
+    public $incrementing = false; // Karena menggunakan primary key komposit (bukan auto-increment tunggal)
     public $timestamps = false;
 
-    //menentukan primary key gabungan
+    // Menentukan primary key gabungan (menu_id + bahan_id)
     protected $primaryKey = ['menu_id', 'bahan_id'];
-    protected $keyType = 'array'; //penanda key gabungan
+    protected $keyType = 'array';
 
     protected $guarded = [];
 
@@ -21,6 +21,7 @@ class Resep extends Model
     {
         return $this->belongsTo(Menu::class, 'menu_id');
     }
+
     public function bahan(): BelongsTo
     {
         return $this->belongsTo(Bahan::class, 'bahan_id');

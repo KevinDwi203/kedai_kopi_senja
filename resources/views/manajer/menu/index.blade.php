@@ -70,7 +70,7 @@
         </div>
     </div>
 
-    {{-- Tambah Menu --}}
+    {{-- Form Tambah Menu Baru --}}
     @php
         $isTambahError = !session('edit_id') && $errors->any();
     @endphp
@@ -110,7 +110,7 @@
         </div>
     </div>
 
-    {{-- Edit Menu --}}
+    {{-- Form Edit Menu --}}
     @foreach ($menu as $item)
         @php
             $isErrorThisModal = session('edit_id') == $item->id;

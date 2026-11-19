@@ -25,6 +25,7 @@
         </div>
     @endif
 
+    {{-- Pencatatan Pembelian --}}
     <div class="mb-8 rounded-lg border border-gray-200 bg-white p-6">
         <h2 class="mb-4 text-lg font-semibold text-gray-800">Tambah Stok Masuk</h2>
 
@@ -97,6 +98,7 @@
         </form>
     </div>
 
+    {{-- Tabel Riwayat Pembelian --}}
     <div class="overflow-hidden rounded-lg border border-gray-200 bg-white">
         <div class="border-b border-gray-200 px-6 py-4">
             <h2 class="text-lg font-semibold text-gray-800">Riwayat Stok Masuk</h2>

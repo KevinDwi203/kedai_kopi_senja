@@ -25,7 +25,6 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-
         return view('manajer.dashboard', compact(
             'totalMenu',
             'totalBahan',

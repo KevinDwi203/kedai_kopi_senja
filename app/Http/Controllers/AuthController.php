@@ -14,54 +14,51 @@ class AuthController extends Controller
     {
         return view('login');
     }
-    
-    //memproses login
+
+    // Memproses login
     public function login(Request $request): RedirectResponse
     {
-        //validasi form harus di isi
+        // Validasi form harus diisi
         $credentials = $request->validate([
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
-        ],[
-            'username.required' => 'usernamae wajib diisi',
+        ], [
+            'username.required' => 'username wajib diisi',
             'password.required' => 'password wajib diisi',
         ]);
 
-        //mencocokan username dan password yng di isi
-        if(Auth::attempt($credentials))
-        {
-            //membuat ulang id mencegah serangan session
+        // Mencocokkan username dan password yang diisi
+        if (Auth::attempt($credentials)) {
+            // Membuat ulang ID mencegah serangan session fixation
             $request->session()->regenerate();
 
-            //mengarahkan pengguna sesuai role
+            // Mengarahkan pengguna sesuai role
             $user = Auth::user();
 
-            if($user->isManajer())
-            {
+            if ($user->isManajer()) {
                 return redirect()->intended(route('manajer.dashboard'));
             }
-            if($user->isKasir())
-            {
+            if ($user->isKasir()) {
                 return redirect()->intended(route('kasir.dashboard'));
             }
         }
 
-        //mengembalikan ke form login dengan pesan error
+        // Mengembalikan ke form login dengan pesan error
         return back()->withErrors([
             'username' => 'Username atau password yang Anda masukkan salah.',
         ])->onlyInput('username');
     }
-    //memproses logout 
+
+    // Memproses logout
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
 
-        //menghapus data sesi
+        // Menghapus data sesi
         $request->session()->invalidate();
-        //membuat ulang token CSRF baru untuk keamanan form berikutnya
+        // Membuat ulang token CSRF baru untuk keamanan form berikutnya
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
-
     }
 }

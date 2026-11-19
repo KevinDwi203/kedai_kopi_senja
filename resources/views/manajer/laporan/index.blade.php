@@ -26,7 +26,7 @@
         </form>
     </div>
 
-    <!-- 1. Laporan Penjualan per Menu -->
+    <!-- Laporan Penjualan per Menu -->
     <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-gray-100">
             <h2 class="font-semibold text-gray-800">Laporan Penjualan per Menu</h2>
@@ -42,6 +42,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
+                    
                     @forelse($laporanPenjualan as $lap)
                     <tr class="hover:bg-gray-50">
                         <td class="px-6 py-3 font-medium text-gray-800">{{ $lap->nama_menu }}</td>
@@ -59,7 +60,7 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- 2. Daftar Bahan Menipis -->
+        <!-- Daftar Bahan Menipis -->
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div class="p-5 border-b border-gray-100 bg-red-50/50">
                 <h2 class="font-semibold text-red-800">Peringatan Bahan Menipis</h2>
@@ -91,6 +92,7 @@
             </div>
         </div>
 
+        {{-- 3. Analisis HPP dan Margin Keuntungan per Menu (Butir 8 & 9: Margin = Harga Jual - HPP) --}}
         <!-- 3. HPP dan Margin per Menu -->
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div class="p-5 border-b border-gray-100">
