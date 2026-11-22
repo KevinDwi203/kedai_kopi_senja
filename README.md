@@ -1,59 +1,148 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+## 1. Ringkasan Sistem
+Sistem Informasi Kedai Kopi Senja dibangun untuk membantu Kak Rani (pemilik kafe) mendigitalisasi operasional kedai kopinya yang sebelumnya masih manual menggunakan kertas. Sistem ini menghubungkan peran **Manajer** dan **Kasir** dalam satu aplikasi terintegrasi. Kasir dapat melayani pemesanan pelanggan dengan perhitungan otomatis biaya layanan service charge 5% dan pajak 10%, sementara sistem secara otomatis memotong stok bahan berdasarkan takaran resep. Jika stok tidak mencukupi, pesanan otomatis ditolak dan menu berstatus habis. Manajer memiliki hak akses khusus untuk mengelola katalog menu, bahan, batas minimum stok, pencatatan stok masuk, pembaruan harga dari pemasok (*Supplier*), serta memantau laporan pendapatan, HPP, margin laba, dan daftar bahan yang menipis.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+---
 
-## About Laravel
+## 2. Teknologi yang Digunakan
+* **Bahasa Pemrograman:** PHP (v8.4+)
+* **Framework Web:** [Laravel](https://laravel.com) — *Dipilih karena arsitektur MVC yang rapi, keamanan bawaan (CSRF, sanitasi SQL, hashing password), serta manajemen database yang tangguh melalui migrasi dan Eloquent ORM.*
+* **Database:** MySQL / SQLite — *Mendukung transaksi basis data atomik (`DB::transaction`) untuk memastikan pemotongan stok bahan konsisten dan tidak terjadi race condition.*
+* **Frontend:** Blade Templating Engine & Tailwind CSS (Vite) — *Untuk antarmuka desktop Kasir dan Manajer yang modern, cepat, dan responsif.*
+* **Arsitektur API:** REST API — *Disiapkan untuk pertukaran data dengan modul aplikasi pelanggan.*
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 3. Cara Menjalankan Server
+### Langkah Instalasi:
+1. **Clone Repositori dan Masuk ke Direktori Proyek:**
+   ```bash
+   git clone <https://github.com/KevinDwi203/kedai_kopi_senja.git>
+   cd kedai_kopi_senja
+   ```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+2. **Pasang Dependensi PHP dan Node.js:**
+   ```bash
+   composer install
+   npm install
+   ```
 
-## Learning Laravel
+3. **Konfigurasi Berkas (`.env`):**
+   Salin berkas `.env.example` menjadi `.env`, lalu buat *application key*:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   *Sesuaikan pengaturan database pada `.env` (misal: `DB_DATABASE=kedai_kopi_senja`, `DB_USERNAME=root`, `DB_PASSWORD=`).*
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+4. **Jalankan Migrasi dan Master Seeder:**
+   ```bash
+   php artisan migrate
+   php artisan db:seed
+   ```
+   *(Perintah ini membuat tabel database, mengisi akun staf default Manajer & Kasir, dan mengisi master kategori menu).*
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+5. **Kompilasi Aset Frontend:**
+   ```bash
+   npm run build
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+6. **Jalankan Server Lokal:**
+   ```bash
+   php artisan serve
+   ```
+   Aplikasi dapat diakses melalui peramban web di: `http://127.0.0.1:8000`
 
-## Agentic Development
+7. **Impor Data Awal CSV (Melalui Web):**
+   * Login sebagai **Manajer** (`manajer` / `manajer123`).
+   * Buka menu **Impor Data**, lalu unggah 3 berkas dari folder `Data_Awal/`: `bahan.csv`, `menu.csv`, dan `resep.csv`.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+8. **Jalankan Seeder Data Demo:**
+   ```bash
+   php artisan db:seed --class=DemoSeeder
+   ```
 
-```bash
-composer require laravel/boost --dev
 
-php artisan boost:install
-```
+## 5. Akun Uji Coba
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Akun staf disiapkan melalui seeder bawaan (`UserSeeder`):
 
-## Contributing
+| Peran | Username / No. HP | Password | Hak Akses Utama |
+| :--- | :--- | :--- | :--- |
+| **Manajer** | `manajer` | `manajer123` | Kelola menu, bahan, resep, stok masuk, batas minimum, integrasi supplier, & laporan |
+| **Kasir** | `kasir` | `kasir123` | Membuat pesanan, memproses status pesanan, membatalkan pesanan baru, reset password pelanggan |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 6. Letak Berkas
+* **Migrasi Database:** `database/migrations/`
+* **Master Seeder:** `database/seeders/DatabaseSeeder.php`, `UserSeeder.php`
+`KategoriMenuSeeder.php`
+* **Seeder Data Demo:** `database/seeders/DemoSeeder.php` (dapat juga dipanggil via `StokDemoSeeder.php`)
+* **Arsip Data CSV Seeder:** `database/seeders/data/` dan `../Varian_C_Kafe/Data_Seeder_CSV/`
+* **Logika Impor CSV & Normalisasi:** `app/Http/Controllers/ImporController.php`
+* **Diagram ERD:** 
+  - Dokumen: `docs/ERD_Kedai_Kopi_Senja.png`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## 7. Keputusan Saya
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. **Penanganan Data Awal CSV yang Tidak Rapi :**
+   * **Satuan Tidak Seragam:** Satuan `kg`, `liter`, `g`, `ml`, dan `pcs` pada `bahan.csv` otomatis dikonversi ke satuan dasar sistem (`g`, `ml`, `pcs`). Harga per satuan dan stok awal disesuaikan secara proporsional (misalnya: Rp180.000/kg dikonversi menjadi Rp180/g; 5 kg menjadi 5.000 g).
+   * **Duplikasi Nama Bahan:** Normalisasi teks menggunakan `strtolower(trim($nama))` sehingga perbedaan huruf kapital/kecil dan spasi berlebih dianggap sebagai bahan yang sama.
+   * **Koreksi Typo pada `resep.csv`:** Menggunakan algoritma pencocokan kemiripan teks (*similarity matching*) untuk memetakan nama bahan yang salah ketik ke nama bahan resmi di database.
+   * **Bahan Tidak Dikenal:** Bahan yang tidak terdaftar di `bahan.csv` otomatis diabaikan atau di skip agar tidak mengotori integritas data menu.
+   * **Batas Minimum Awal:** Ditetapkan default `0` saat pertama kali diimpor.
 
-## License
+2. **Penyimpanan Harga Struk Lama:**
+   * Harga jual menu dibekukan pada kolom `harga_satuan` di tabel `item_pesanan` pada saat pesanan dibuat. Dengan demikian, jika manajer mengubah harga jual menu di kemudian hari, nilai subtotal, pajak, dan total pada struk lama tetap tidak berubah.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# kedai_kopi_senja
+3. **Struktur Relasi Kode Menu dan Bahan:**
+   * Kolom kode pada CSV (`BHN-xxx`, `MNU-xxx`) digunakan sebagai jembatan pencocokan saat impor data awal, kemudian dikaitkan secara relasional menggunakan Foreign Key standar (`menu_id`, `bahan_id`) pada tabel `resep` untuk menjamin integritas relasi RDBMS.
+
+---
+
+## 8. Lembar Self-Check (14 Butir Wajib & Fitur Opsional)
+
+### A. 14 Butir Penerimaan Wajib
+| No | Butir Penerimaan | Klaim | Langkah Uji Singkat |
+| :---: | :--- | :---: | :--- |
+| **1** | Kelola bahan (satuan dasar, nama tidak ganda), menu (bisa dinonaktifkan), dan resep (multi bahan, takaran) | **Ya** | Login Manajer ➔ Tambah/edit bahan (cek duplikasi nama ditolak) ➔ Tambah menu dan racik resep multi-bahan ➔ Nonaktifkan menu. |
+| **2** | Pencatatan stok masuk; batas minimum per bahan diatur Manajer dan daftar bahan menipis langsung mengikutinya | **Ya** | Buka menu Stok ➔ Catat pembelian bahan (stok bertambah) ➔ Ubah batas minimum ➔ Periksa tabel bahan menipis otomatis memperbarui barisnya. |
+| **3** | Pesanan dengan beberapa item; stok bahan berkurang sesuai resep × jumlah porsi; menu tanpa resep atau nonaktif tidak dapat dipesan | **Ya** | Login Kasir ➔ Buat pesanan multi-item ➔ Cek menu nonaktif tidak muncul ➔ Konfirmasi pesanan dan periksa pengurangan stok bahan di Manajer. |
+| **4** | **(Butir Inti)** Pesanan ditolak bila bahan tidak cukup, kebutuhan gabungan antar item dihitung benar | **Ya** | Pesan menu Latte dan Cappuccino secara bersamaan saat stok Susu UHT tinggal 300 ml ➔ Sistem menghitung total kebutuhan susu gabungan dan menolak transaksi dengan pesan bahan tidak cukup. |
+| **5** | Menu otomatis berstatus Habis bila bahan tidak cukup untuk 1 porsi | **Ya** | Buat stok salah satu bahan resep menjadi 0 atau di bawah 1 takaran porsi ➔ Menu otomatis tampil dengan label "Habis" dan tombol pesan dinonaktifkan. |
+| **6** | Status pesanan berjenjang (Baru ➔ Diproses ➔ Selesai), loncat ditolak; batal hanya saat Baru oleh Kasir & stok kembali | **Ya** | Buat pesanan baru ➔ Coba langsung klik Selesai (ditolak/wajib Diproses dulu) ➔ Batalkan pesanan Baru (stok bahan otomatis kembali utuh). |
+| **7** | **(Butir Inti)** Struk: subtotal, service 5%, pajak 10% (urutan benar), total; struk lama tidak berubah bila harga menu diubah | **Ya** | Buat pesanan Rp100.000 ➔ Cek struk: Service Rp5.000, Pajak 10% dari Rp105.000 = Rp10.500, Total Rp115.500 ➔ Ubah harga menu di Manajer ➔ Buka kembali struk lama (angka tetap sama). |
+| **8** | HPP dan margin per menu dari resep | **Ya** | Buka menu Laporan/Menu di Manajer ➔ Cek HPP dihitung otomatis dari `Σ(takaran × harga bahan)` dan Margin dihitung dari `Harga Jual − HPP`. |
+| **9** | Laporan penjualan per menu, bahan menipis, margin per menu; hak akses ketat (hanya Manajer; Kasir dilarang) | **Ya** | Login Manajer untuk melihat semua laporan ➔ Coba akses URL `/manajer/laporan` menggunakan akun Kasir (sistem me-redirect atau menolak akses dengan status 403). |
+| **10** | Data awal CSV: satuan dinormalkan, nama bahan salah ketik di resep dicocokkan, bahan tidak dikenal tidak diimpor, batas minimum awal 0 | **Ya** | Unggah `bahan.csv`, `menu.csv`, `resep.csv` di menu Impor ➔ Cek stok Susu UHT jadi 20.000 ml, typo bahan berhasil dicocokkan, bahan tidak dikenal di-skip. |
+| **11** | Integrasi Supplier (dengan API key), fallback harga terakhir + tanggal | **Ya** | Buka menu Pengaturan/Supplier ➔ Masukkan API key ➔ Jalankan sinkronisasi harga ➔ Simulasikan layanan mati (sistem tetap berjalan memakai harga terakhir dan menampilkan tanggal pembaruan). |
+| **12** | Akun pelanggan lengkap (APK): registrasi nomor HP unik, login, ganti password, lupa password direset Kasir | **Tidak** |
+| **13** | Pelanggan (APK) memesan meja 1–10; satu pesanan Baru pada satu waktu | **Tidak** |
+| **14** | Pelanggan (APK) memantau status dan struk sendiri; pesanan orang lain tidak bisa dibuka | **Tidak** |
+
+### B. Fitur Opsional (Nilai Tambah)
+* tidak ada yang dikerjakan
+
+## 9. Keterbatasan dan Pengembangan Lanjutan
+* Fitur web untuk Kasir dan Manajer (Butir 1 s.d 11) telah 100% tuntas.
+* Antarmuka visual mobile APK untuk Pelanggan (Butir 12 s.d 14) tidak dikerjakan
+
+---
+
+## 10. Referensi dan Bantuan
+* **Dokumentasi Resmi:**
+  - Dokumentasi Framework [Laravel 11.x / 12.x](https://laravel.com/docs) (Routing, Eloquent, Transactions, Migrations, Seeders).
+  - Dokumentasi [Tailwind CSS](https://tailwindcss.com/docs) untuk styling komponen UI antarmuka web.
+* **Penggunaan AI Assistant:**
+  - Dalam proses pengembangan, saya menggunakan ChatGPT sebagai asisten untuk:
+      Memahami konsep Laravel dan struktur database.
+      Mendiskusikan pembuatan migration dan relasi antartabel.
+      Memahami proses login dan autentikasi berdasarkan role.
+      Membantu menemukan dan memperbaiki kesalahan kode.
+      Mendiskusikan struktur middleware dan pengaturan route.
+      Memberikan saran dalam penyusunan tampilan login dan dashboard.
+Saran dan penjelasan yang diberikan kemudian saya pelajari, sesuaikan, dan terapkan berdasarkan kebutuhan sistem yang dibuat.
+  - Antigravity (Google DeepMind): Digunakan sebagai asisten diskusi dan peninjauan logika alur bisnis, pembuatan seeder demo (`DemoSeeder`), serta penyusunan draf dokumentasi README ini.
+  - Seluruh kode yang dihasilkan telah dipelajari, dipahami alur logikanya, dirapikan baris dan konvensinya secara manual, serta diverifikasi fungsinya melalui pengujian langsung (`php artisan test`).
