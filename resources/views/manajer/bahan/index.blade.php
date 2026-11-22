@@ -114,6 +114,7 @@
         </div>
     </div>
     
+    {{-- tambah bahan --}}
     @php
         $isTambahError = !session('edit_id') && ($errors->has('nama') || $errors->has('satuan_dasar') || $errors->has('stok') || $errors->has('batas_minimum'));
     @endphp
@@ -148,6 +149,13 @@
                         <p class="text-red-500 text-sm mt-1">{{ $errors->first('stok') }}</p>
                     @endif
                 </div>
+                <div class="mb-4">
+                    <label for="batas_minimum" class="block text-gray-700 font-medium mb-1">Batas Minimum</label>
+                    <input type="number" name="batas_minimum" id="batas_minimum" value="{{ $isTambahError ? old('batas_minimum', 0) : 0 }}" min="0" step="0.001" placeholder="Masukkan batas minimum" class="w-full border border-gray-300 rounded-lg p-2" required>
+                    @if ($isTambahError && $errors->has('batas_minimum'))
+                        <p class="text-red-500 text-sm mt-1">{{ $errors->first('batas_minimum') }}</p>
+                    @endif
+                </div>
                 <div class="flex justify-end gap-2">
                     <button type="button"
                         onclick="document.getElementById('TambahBahan').classList.add('hidden')"
@@ -161,7 +169,8 @@
             </form>
         </div>
     </div>
-    
+
+    {{-- edit bahan --}}
     @foreach ($bahan as $item)
         @php
             $isErrorThisModal = session('edit_id') == $item->id;
@@ -193,10 +202,17 @@
                         @endif
                     </div>
                     <div class="mb-4">
-                        <label for="stok_{{ $item->id }}" class="block text-gray-700 font-medium mb-1">Stok Awal</label>
-                        <input type="number" name="stok" id="stok_{{ $item->id }}" value="{{ $isErrorThisModal ? old('stok') : $item->stok }}" min="0" step="0.001" placeholder="Masukkan stok awal" class="w-full border border-gray-300 rounded-lg p-2" required>
+                        <label for="stok_{{ $item->id }}" class="block text-gray-700 font-medium mb-1">Stok Bahan ({{ $item->satuan_dasar }})</label>
+                        <input type="number" name="stok" id="stok_{{ $item->id }}" value="{{ $isErrorThisModal ? old('stok') : $item->stok }}" min="0" step="0.001" placeholder="Masukkan stok" class="w-full border border-gray-300 rounded-lg p-2" required>
                         @if ($isErrorThisModal && $errors->has('stok'))
                             <p class="text-red-500 text-sm mt-1">{{ $errors->first('stok') }}</p>
+                        @endif
+                    </div>
+                    <div class="mb-4">
+                        <label for="batas_minimum_{{ $item->id }}" class="block text-gray-700 font-medium mb-1">Batas Minimum({{ $item->satuan_dasar }})</label>
+                        <input type="number" name="batas_minimum" id="batas_minimum_{{ $item->id }}" value="{{ $isErrorThisModal ? old('batas_minimum') : $item->batas_minimum }}" min="0" step="0.001" placeholder="Masukkan batas minimum" class="w-full border {{ $isErrorThisModal && $errors->has('batas_minimum') ? 'border-red-500' : 'border-gray-300' }} rounded-lg p-2" required>
+                        @if ($isErrorThisModal && $errors->has('batas_minimum'))
+                            <p class="text-red-500 text-sm mt-1">{{ $errors->first('batas_minimum') }}</p>
                         @endif
                     </div>
                     <div class="flex justify-end gap-2">

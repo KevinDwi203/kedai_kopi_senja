@@ -2,21 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\DB;
 use App\Models\Bahan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class BahanController extends Controller
 {
     public function index()
     {
         $bahan = Bahan::all();
+
         return view('manajer.bahan.index', compact('bahan'));
     }
 
-    // Menyimpan data bahan baru beserta harga awal dari supplier
     public function store(Request $request)
     {
         // Validasi input data bahan baru
@@ -24,6 +24,7 @@ class BahanController extends Controller
             'nama' => 'required|string|max:255',
             'satuan_dasar' => 'required|in:g,ml,pcs',
             'stok' => 'required|numeric|min:0',
+            'batas_minimum' => 'nullable|numeric|min:0',
         ]);
 
         $nama = trim(preg_replace('/\s+/', ' ', $request->input('nama')));
@@ -39,11 +40,11 @@ class BahanController extends Controller
         try {
             // Mengambil data harga bahan terbaru dari API Supplier
             $response = Http::withHeaders([
-                'X-API-Key' => env('SUPPLIER_API_KEY')
+                'X-API-Key' => env('SUPPLIER_API_KEY'),
             ])->timeout(5)->get(env('SUPPLIER_URL'));
 
             // Validasi apakah respon dari supplier berhasil
-            if (!$response->successful()) {
+            if (! $response->successful()) {
                 return redirect()->back()
                     ->withInput()
                     ->withErrors(['nama' => 'Gagal mengambil harga dari supplier. Silakan coba lagi.']);
@@ -64,7 +65,7 @@ class BahanController extends Controller
             }
 
             // Validasi ketersediaan data harga bahan pada supplier
-            if (!$bahanSupplier || !isset($bahanSupplier['harga_per_satuan']) || !is_numeric($bahanSupplier['harga_per_satuan'])) {
+            if (! $bahanSupplier || ! isset($bahanSupplier['harga_per_satuan']) || ! is_numeric($bahanSupplier['harga_per_satuan'])) {
                 return redirect()->back()
                     ->withInput()
                     ->withErrors(['nama' => 'Bahan tidak ditemukan di data supplier atau harga belum tersedia.']);
@@ -76,6 +77,7 @@ class BahanController extends Controller
                 'nama_normal' => $nama_normal,
                 'satuan_dasar' => $request->input('satuan_dasar'),
                 'stok' => $request->input('stok'),
+                'batas_minimum' => $request->input('batas_minimum', 0) ?? 0,
                 'harga_per_satuan' => $bahanSupplier['harga_per_satuan'],
                 'tanggal_harga' => $result['diperbarui'] ?? date('Y-m-d'),
             ]);
@@ -99,39 +101,41 @@ class BahanController extends Controller
             'nama' => 'required|string|max:255',
             'satuan_dasar' => 'required|in:g,ml,pcs',
             'stok' => 'required|numeric|min:0',
+            'batas_minimum' => 'required|numeric|min:0',
         ]);
 
         $nama = trim(preg_replace('/\s+/', ' ', $request->input('nama')));
         $nama_normal = Str::lower($nama);
 
-        if($bahan->nama_normal !== $nama_normal) {
+        if ($bahan->nama_normal !== $nama_normal) {
             $bahan_lama = Bahan::where('nama_normal', $nama_normal)->first();
             if ($bahan_lama) {
-               return redirect()->back()
+                return redirect()->back()
                     ->withErrors(['nama' => 'Nama bahan sudah ada. Silakan gunakan nama lain.'])
                     ->with('edit_id', $id)
                     ->withInput();
             }
-        }   
+        }
 
-        // Update data bahan 
+        // Update data bahan
         $bahan->update([
             'nama' => $nama,
             'nama_normal' => $nama_normal,
             'satuan_dasar' => $request->input('satuan_dasar'),
             'stok' => $request->input('stok'),
+            'batas_minimum' => $request->input('batas_minimum'),
         ]);
 
         return redirect()->route('manajer.bahan.index')->with('success', 'Bahan berhasil diperbarui.');
     }
 
-    // Melakukan sinkronisasi harga bahan dari API Supplier
+    
     public function sinkronisasiSupplier()
     {
         try {
             // Memanggil API Supplier dengan header autentikasi X-API-Key
             $response = Http::withHeaders([
-                'X-API-Key' => env('SUPPLIER_API_KEY')
+                'X-API-Key' => env('SUPPLIER_API_KEY'),
             ])->timeout(5)->get(env('SUPPLIER_URL'));
 
             // Fallback: Jika API Key salah atau akses ditolak (401/403), tetap gunakan harga terakhir
@@ -140,7 +144,7 @@ class BahanController extends Controller
             }
 
             // Fallback: Jika respon server supplier error, tetap gunakan harga terakhir
-            if (!$response->successful()) {
+            if (! $response->successful()) {
                 return back()->with('warning', 'Supplier mengalami error. Harga terakhir tetap digunakan.');
             }
 
@@ -148,7 +152,7 @@ class BahanController extends Controller
             $result = $response->json();
 
             // Validasi struktur data supplier
-            if (!isset($result['data']) || !is_array($result['data'])) {
+            if (! isset($result['data']) || ! is_array($result['data'])) {
                 return back()->with('warning', 'Data supplier tidak valid. Harga terakhir tetap digunakan.');
             }
 
@@ -158,8 +162,8 @@ class BahanController extends Controller
             // Validasi integritas harga pada setiap item bahan
             foreach ($dataBahan as $item) {
                 if (
-                    !isset($item['nama'], $item['harga_per_satuan']) ||
-                    !is_numeric($item['harga_per_satuan']) ||
+                    ! isset($item['nama'], $item['harga_per_satuan']) ||
+                    ! is_numeric($item['harga_per_satuan']) ||
                     $item['harga_per_satuan'] < 0
                 ) {
                     return back()->with('warning', 'Data harga supplier tidak valid. Harga terakhir tetap digunakan.');
@@ -175,7 +179,7 @@ class BahanController extends Controller
                         ->where('nama_normal', $namaBahanSupplier)
                         ->update([
                             'harga_per_satuan' => $item['harga_per_satuan'],
-                            'tanggal_harga' => $tanggalPembaruan
+                            'tanggal_harga' => $tanggalPembaruan,
                         ]);
                 }
             });
