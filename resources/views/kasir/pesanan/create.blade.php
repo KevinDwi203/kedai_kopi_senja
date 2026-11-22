@@ -57,10 +57,13 @@
                                 required
                             >
                                 <option value="">Pilih Nomor Meja</option>
-
                                 @for ($i = 1; $i <= 10; $i++)
-                                    <option value="{{ $i }}" {{ old('nomor_meja') == $i ? 'selected' : '' }}>
-                                        Meja {{ $i }}
+                                    @php $terisi = in_array($i, $mejaTerisi ?? []); @endphp
+                                    <option value="{{ $i }}" 
+                                        {{ old('nomor_meja') == $i ? 'selected' : '' }}
+                                        {{ $terisi ? 'disabled class=text-gray-400 bg-gray-100' : '' }}
+                                    >
+                                        Meja {{ $i }} {{ $terisi ? '(Sedang Digunakan)' : '' }}
                                     </option>
                                 @endfor
                             </select>
