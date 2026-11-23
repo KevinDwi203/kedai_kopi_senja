@@ -234,7 +234,9 @@
                                                     <option value="selesai">Selesai</option>
                                                 @endif
 
-                                                <option value="dibatalkan">Dibatalkan</option>
+                                                @if ($item->status === 'baru')
+                                                    <option value="dibatalkan">Dibatalkan</option>
+                                                @endif
                                             </select>
 
                                             <button type="submit"

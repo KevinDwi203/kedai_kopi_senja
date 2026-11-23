@@ -266,7 +266,7 @@ class PesananController extends Controller
             // Aturan alur transisi status
             $transisiDiizinkan = [
                 'baru' => ['diproses', 'dibatalkan'],
-                'diproses' => ['selesai', 'dibatalkan'],
+                'diproses' => ['selesai'],
             ];
 
             // Validasi apakah transisi status diizinkan
