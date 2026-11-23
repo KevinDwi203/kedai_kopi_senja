@@ -125,9 +125,9 @@ Akun staf disiapkan melalui seeder bawaan (`UserSeeder`):
 ### B. Fitur Opsional (Nilai Tambah)
 * tidak ada yang dikerjakan
 
-## 9. Keterbatasan dan Pengembangan Lanjutan
-* Fitur web untuk Kasir dan Manajer (Butir 1 s.d 11) telah 100% tuntas.
-* Antarmuka visual mobile APK untuk Pelanggan (Butir 12 s.d 14) tidak dikerjakan
+## 9. Belum selesai / keterbatasan
+* Aplikasi mobile : saya tidak menyelesaikan sistem APK 
+
 
 ---
 
@@ -146,3 +146,11 @@ Akun staf disiapkan melalui seeder bawaan (`UserSeeder`):
 Saran dan penjelasan yang diberikan kemudian saya pelajari, sesuaikan, dan terapkan berdasarkan kebutuhan sistem yang dibuat.
   - Antigravity (Google DeepMind): Digunakan sebagai asisten diskusi dan peninjauan logika alur bisnis, pembuatan seeder demo (`DemoSeeder`), serta penyusunan draf dokumentasi README ini.
   - Seluruh kode yang dihasilkan telah dipelajari, dipahami alur logikanya, dirapikan baris dan konvensinya secara manual, serta diverifikasi fungsinya melalui pengujian langsung (`php artisan test`).
+
+## Penggunaan AI
+Bantuan AI digunakan sebagai referensi selama proses pengerjaan. Kode yang diperoleh disesuaikan kembali dengan struktur projek, kebutuhan database, dan alur sistem. 
+
+  ## beberapa hal yang diubah
+
+  Saya tidak mengubah code yang diberi AI namun saya mengubah fitur fitur yang disesuaikan dengan soal nya
+
