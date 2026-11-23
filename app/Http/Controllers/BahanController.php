@@ -157,7 +157,7 @@ class BahanController extends Controller
             }
 
             $dataBahan = $result['data'];
-            $tanggalPembaruan = $result['diperbarui'] ?? date('Y-m-d');
+            $tanggalPembaruan = date('Y-m-d');
 
             // Validasi integritas harga pada setiap item bahan
             foreach ($dataBahan as $item) {
