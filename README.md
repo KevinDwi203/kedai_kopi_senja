@@ -148,7 +148,7 @@ Saran dan penjelasan yang diberikan kemudian saya pelajari, sesuaikan, dan terap
   - Seluruh kode yang dihasilkan telah dipelajari, dipahami alur logikanya, dirapikan baris dan konvensinya secara manual, serta diverifikasi fungsinya melalui pengujian langsung (`php artisan test`).
 
 ## Penggunaan AI
-Bantuan AI digunakan sebagai referensi selama proses pengerjaan. Kode yang diperoleh disesuaikan kembali dengan struktur projek, kebutuhan database, dan alur sistem. 
+Bantuan AI digunakan sebagai referensi selama proses pengerjaan. Kode yang diperoleh disesuaikan kembali dengan struktur projek, kebutuhan database, dan alur sistem. Pembuatan website ini juga bisa dibilang full pembuatan AI
 
   ## beberapa hal yang diubah
 
