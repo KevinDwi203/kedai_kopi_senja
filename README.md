@@ -154,3 +154,6 @@ Bantuan AI digunakan sebagai referensi selama proses pengerjaan. Kode yang diper
 
   Saya tidak mengubah code yang diberi AI namun saya mengubah fitur fitur yang disesuaikan dengan soal nya
 
+  ## Hal yang di revisi
+  - Tanggal saat sinkron harga dari supplier asalnya tidak berubah, Sekarang sudah bisa berubah jika di klik sinkron
+  - Status pesanan awalnya saat pesanan di proses masih bisa di batalkan, Sekarang sudah tidak bisa di batalkan      
